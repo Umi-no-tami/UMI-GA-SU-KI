@@ -644,6 +644,7 @@
       border-radius: 9px;
       padding: 6px 5px;
       text-align: center;
+    }
     .m-label { font-size: 9px; color: var(--text-sub); font-weight: 700; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .m-val { font-size: 11px; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
     .m-sub { font-size: 9.5px; font-weight: 800; color: var(--text-sub); font-variant-numeric: tabular-nums; line-height: 1.15; margin-top: 1px; white-space: nowrap; }
@@ -1651,63 +1652,6 @@
       entries.sort((a, b) => b.score - a.score);
       entries.forEach((e, i) => { e.rank = i + 1; });
       return entries;
-    }
-
-      boat._recallCache = {
-        key: cacheKey,
-        bowM,
-        rule,
-        brokeLastMinT,
-        wasOcsAtT0,
-        needsRecallAction,
-        penaltyClearedT,
-        zPenalty,
-        ufdDisq
-      };
-      return boat._recallCache;
-    }
-
-    function getBoatStartState(boat, tNow) {
-      const cache = getBoatRecallCache(boat);
-      if (state.appMode === 'run') {
-        return { isOcsNow: false, penaltyCleared: false, penaltyClearedT: null, zPenalty: false, ufdDisq: false, rule: cache.rule };
-      }
-      if (tNow < 0) {
-        const pt = getPtAt(boat, tNow);
-        const bowOver = pt ? getStartLineDistance(pt.x, pt.y, pt.hdg, cache.bowM) < 0 : false;
-        const latched = (cache.rule === 'U' || cache.rule === 'I') && cache.brokeLastMinT !== null && tNow >= cache.brokeLastMinT;
-        return {
-          isOcsNow: bowOver || latched,
-          penaltyCleared: false,
-          penaltyClearedT: null,
-          zPenalty: cache.rule === 'Z' && cache.brokeLastMinT !== null && tNow >= cache.brokeLastMinT,
-          ufdDisq: cache.rule === 'U' && cache.brokeLastMinT !== null && tNow >= cache.brokeLastMinT,
-          rule: cache.rule
-        };
-      }
-      if (!cache.needsRecallAction) {
-        return {
-          isOcsNow: false,
-          penaltyCleared: false,
-          penaltyClearedT: null,
-          zPenalty: cache.zPenalty,
-          ufdDisq: false,
-          rule: cache.rule
-        };
-      }
-      const penaltyCleared = cache.penaltyClearedT !== null && tNow >= cache.penaltyClearedT;
-      return {
-        isOcsNow: !penaltyCleared,
-        penaltyCleared,
-        penaltyClearedT: cache.penaltyClearedT,
-        zPenalty: cache.zPenalty,
-        ufdDisq: cache.ufdDisq,
-        rule: cache.rule
-      };
-    }
-
-    function isBoatOcs(boat, tNow) {
-      return getBoatStartState(boat, tNow).isOcsNow;
     }
 
     function getDevColor(dev) {
