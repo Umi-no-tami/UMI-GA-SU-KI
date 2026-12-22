@@ -1152,21 +1152,6 @@
       if (b2) b2.textContent = badgeTxt;
     }
 
-    function loadSharedConfig() {
-      try {
-        const raw = localStorage.getItem(SHARED_CONFIG_KEY);
-        if (!raw) return;
-        const c = JSON.parse(raw);
-        if (Number.isFinite(c.startTimerBaseMin)) state.startTimerBaseMin = c.startTimerBaseMin;
-        if (Number.isFinite(c.startTimerFreeSec)) state.startTimerFreeSec = c.startTimerFreeSec;
-        if (c.recallRule && RECALL_BADGES[c.recallRule]) state.recallRule = c.recallRule;
-        if (c.trailDurationSec === null || Number.isFinite(c.trailDurationSec)) state.trailDurationSec = c.trailDurationSec;
-        if (Number.isFinite(c.bowOffsetM)) state.bowOffsetM = c.bowOffsetM;
-        if (Number.isFinite(c.baseWindDir)) state.baseWindDir = c.baseWindDir;
-        if (Number.isFinite(c.baseTackAngle)) state.baseTackAngle = c.baseTackAngle;
-      } catch (e) {}
-    }
-
     function renderLoggerSummary() {
       const el = document.getElementById('live-reg-summary');
       if (!el) return;
