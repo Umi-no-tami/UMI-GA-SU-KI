@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#071426" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Coach GPS" />
+  <title>Dinghy Coach GPS - ホームメニュー</title>
+
+  <!-- Inter フォント読み込み -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"Hiragino Sans"', '"Yu Gothic UI"', 'sans-serif']
+          },
+          colors: {
+            marine: {
+              base: '#071426',
+              panel: '#0c1d34',
+              card: '#102440',
+              cardHover: '#142d50',
+              input: '#08172b',
+              border: '#1e3a5f',
+              borderLight: '#2b4f7e'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- QRコード生成ライブラリ（陸上観戦URL共有用・外部画像URL不使用） -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</head>
+<body class="min-h-dvh bg-marine-base text-slate-100 font-sans antialiased selection:bg-sky-400 selection:text-slate-950">
+  <!-- ==================== 全体ラッパー（iPhoneセーフエリア対応） ==================== -->
+  <div class="min-h-dvh flex flex-col pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)] pl-[env(safe-area-inset-left,0px)] pr-[env(safe-area-inset-right,0px)]">
+
+    <!-- ==================== トップヘッダー ==================== -->
+    <header class="sticky top-0 z-30 border-b border-marine-border bg-marine-panel/90 backdrop-blur-md">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+        <!-- ブランドロゴ＆タイトル -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-sky-400/15 border border-sky-400/45 flex items-center justify-center text-sky-400 shrink-0 shadow-sm">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3L4 19h16L12 3z" />
+              <path d="M12 8v7" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base sm:text-lg font-black tracking-tight text-slate-100 truncate">
+              Dinghy Coach GPS
+            </h1>
+            <p class="text-[11px] text-slate-400 truncate">
+              OP・ディンギー トラッキング＆シフト解析システム
+            </p>
+          </div>
+        </div>
+
+        <!-- 右側アクション：観戦QR共有ボタン ＆ 現在時刻 -->
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="clock-badge" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-marine-input border border-marine-border text-xs font-bold text-slate-300 tabular-nums">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="clock-text">--:--</span>
+          </div>
+          <button
+            id="header-share-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-400/15 hover:bg-sky-400/25 active:scale-[0.98] border border-sky-400/50 text-sky-300 text-xs font-extrabold transition"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <path d="M14 14h3v3h-3zM18 18h3v3h-3zM18 14h3M14 18v3" />
+            </svg>
+            <span>観戦QR共有</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== メインコンテンツ ==================== -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 sm:py-7 flex flex-col gap-5">
+
+      <!-- ステータス概要バー（現在の既定ルール・出艇台数のクイック確認） -->
+      <section aria-label="現在の運用設定サマリー" class="rounded-2xl bg-gradient-to-br from-marine-card to-marine-panel border border-marine-border p-4 shadow-lg">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-extrabold text-sky-400 mb-1">
+              <span>⛵ 運用ハブメニュー</span>
+              <span class="px-2 py-0.5 rounded-full bg-sky-400/15 border border-sky-400/35 text-[10px]">5画面分割構成</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              出艇前のロガー割当から、海上コーチング、陸上へのLIVE観戦共有、帰着後の振り返りまでここからアクセスできます。
+            </p>
+          </div>
+
+          <!-- 設定値ピル一覧 -->
+          <div class="flex flex-wrap items-center gap-1.5 sm:justify-end shrink-0">
+            <span id="pill-assigned" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-[11px] font-extrabold tabular-nums">
+              出艇 10 / 12台
+            </span>
+            <span id="pill-timer" class="px-2.5 py-1 rounded-lg bg-marine-input border border-marine-borderLight text-slate-200 text-[11px] font-bold tabular-nums">
+              ⏱ 03:10
+            </span>
+            <span id="pill-recall" class="px-2.5 py-1 rounded-lg bg-marine-input border border-marine-borderLight text-slate-200 text-[11px] font-bold">
+              🚩 解消: 360°
+            </span>
+            <span id="pill-trail" class="px-2.5 py-1 rounded-lg bg-marine-input border border-marine-borderLight text-slate-200 text-[11px] font-bold tabular-nums">
+              〰 航跡: 60s
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4画面ナビゲーションカード ==================== -->
+      <section aria-label="画面選択メニュー" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+        <!-- ① 海上コーチ用：海面パネル (sea.html) -->
+        <article class="rounded-2xl bg-marine-card hover:bg-marine-cardHover border-2 border-sky-400/60 p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-lg transition">
+          <div class="flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-sky-400/20 border border-sky-400/50 flex items-center justify-center text-sky-300 shrink-0">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="text-[11px] font-extrabold text-sky-400">STEP 2 ・ 海上コーチボート用</div>
+                  <h2 class="text-base sm:text-lg font-black text-white">海面パネル（LIVE計測）</h2>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-extrabold whitespace-nowrap">
+                ● LIVE 本番用
+              </span>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed">
+              海面マップ（最大100倍ズーム）、ライブ解析、マーク5秒平均GPS設置、スタートタイマー（既定分＋フリー秒）、OCS点滅＆リコール解消判定を行います。
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-2.5 pt-1">
+            <!-- メイン遷移ボタン -->
+            <a
+              href="sea.html"
+              data-nav-link="sea.html"
+              data-nav-title="海面パネル（LIVE計測）"
+              class="w-full py-3 px-4 rounded-xl bg-gradient-to-b from-sky-400 to-sky-500 hover:from-sky-300 hover:to-sky-400 active:scale-[0.99] text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-md transition"
+            >
+              <span>海面パネルを開く</span>
+              <span aria-hidden="true">→</span>
+            </a>
+
+            <!-- モード直接起動ショートカット -->
+            <div class="grid grid-cols-3 gap-1.5">
+              <a
+                href="sea.html?mode=run"
+                data-nav-link="sea.html?mode=run"
+                data-nav-title="海面パネル（走りモード）"
+                class="py-2 px-2 rounded-lg bg-marine-input hover:bg-marine-panel border border-marine-borderLight text-center text-[11px] font-extrabold text-slate-200 transition"
+              >
+                走りモード
+              </a>
+              <a
+                href="sea.html?mode=start"
+                data-nav-link="sea.html?mode=start"
+                data-nav-title="海面パネル（スタート練習）"
+                class="py-2 px-2 rounded-lg bg-marine-input hover:bg-marine-panel border border-marine-borderLight text-center text-[11px] font-extrabold text-slate-200 transition"
+              >
+                スタート練習
+              </a>
+              <a
+                href="sea.html?mode=race"
+                data-nav-link="sea.html?mode=race"
+                data-nav-title="海面パネル（レースモード）"
+                class="py-2 px-2 rounded-lg bg-marine-input hover:bg-marine-panel border border-marine-borderLight text-center text-[11px] font-extrabold text-slate-200 transition"
+              >
+                レース計測
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- ② 出艇前準備：ロガー登録・選手名簿 (loggers.html) -->
+        <article class="rounded-2xl bg-marine-card hover:bg-marine-cardHover border border-marine-borderLight p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-lg transition">
+          <div class="flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-emerald-400/15 border border-emerald-400/45 flex items-center justify-center text-emerald-300 shrink-0">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M19 8v6M22 11h-6" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="text-[11px] font-extrabold text-emerald-400">STEP 1 ・ 出艇前（ハーバー）</div>
+                  <h2 class="text-base sm:text-lg font-black text-white">ロガー登録・選手名簿</h2>
+                </div>
+              </div>
+              <span id="card-logger-badge" class="px-2.5 py-1 rounded-full bg-marine-input border border-marine-borderLight text-sky-300 text-[10px] font-extrabold whitespace-nowrap tabular-nums">
+                10台 割当済
+              </span>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed">
+              ロガー機器番号（<code class="text-sky-300 font-bold">L01</code>〜）とセールナンバー・選手名・個別バウ距離・表示カラーを紐付けます。日々の載せ替えや予備機交換もワンタップで行えます。
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-2.5 pt-1">
+            <a
+              href="loggers.html"
+              data-nav-link="loggers.html"
+              data-nav-title="ロガー登録・選手名簿"
+              class="w-full py-3 px-4 rounded-xl bg-emerald-400/20 hover:bg-emerald-400/30 border border-emerald-400/60 active:scale-[0.99] text-emerald-200 font-black text-sm flex items-center justify-center gap-2 transition"
+            >
+              <span>📡 ロガー割当・名簿を開く</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <div class="grid grid-cols-2 gap-1.5">
+              <a
+                href="loggers.html?view=assign"
+                data-nav-link="loggers.html?view=assign"
+                data-nav-title="ロガー割当画面"
+                class="py-2 px-2 rounded-lg bg-marine-input hover:bg-marine-panel border border-marine-border text-center text-[11px] font-bold text-slate-300 transition"
+              >
+                ロガー番号割当
+              </a>
+              <a
+                href="loggers.html?view=roster"
+                data-nav-link="loggers.html?view=roster"
+                data-nav-title="選手名簿画面"
+                class="py-2 px-2 rounded-lg bg-marine-input hover:bg-marine-panel border border-marine-border text-center text-[11px] font-bold text-slate-300 transition"
+              >
+                選手名簿の編集
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- ③ 陸上観戦用：LIVEビューア (viewer.html) -->
+        <article class="rounded-2xl bg-marine-card hover:bg-marine-cardHover border border-marine-borderLight p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-lg transition">
+          <div class="flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-amber-400/15 border border-amber-400/45 flex items-center justify-center text-amber-300 shrink-0">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="text-[11px] font-extrabold text-amber-300">陸上観戦 ・ 保護者／運営本部用</div>
+                  <h2 class="text-base sm:text-lg font-black text-white">陸上LIVEビューア</h2>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/45 text-amber-300 text-[10px] font-extrabold whitespace-nowrap">
+                🔒 閲覧専用
+              </span>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed">
+              <strong>海面パネル＋ライブ解析のみ</strong>を表示する安全な観戦画面です。マーク移動やタイマー等の設定変更をロックしており、手元での拡大ズームや表示艇チェック比較は自由に行えます。
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-2.5 pt-1">
+            <div class="grid grid-cols-2 gap-2">
+              <a
+                href="viewer.html"
+                data-nav-link="viewer.html"
+                data-nav-title="陸上LIVEビューア（閲覧専用）"
+                class="py-3 px-3 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/55 text-amber-200 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition"
+              >
+                <span>👁 画面を開く</span>
+              </a>
+              <button
+                id="card-share-viewer-btn"
+                type="button"
+                class="py-3 px-3 rounded-xl bg-marine-input hover:bg-marine-panel border border-sky-400/50 text-sky-300 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition"
+              >
+                <span>🔗 URL・QR共有</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- ④ 帰着後ミーティング：過去データ・デモ再生 (history.html) -->
+        <article class="rounded-2xl bg-marine-card hover:bg-marine-cardHover border border-marine-borderLight p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-lg transition">
+          <div class="flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-purple-400/15 border border-purple-400/45 flex items-center justify-center text-purple-300 shrink-0">
+                  <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                    <path d="M12 7v5l4 2" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="text-[11px] font-extrabold text-purple-300">STEP 3 ・ 帰着後ミーティング</div>
+                  <h2 class="text-base sm:text-lg font-black text-white">過去データ・デモ再生</h2>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-purple-400/15 border border-purple-400/45 text-purple-300 text-[10px] font-extrabold whitespace-nowrap">
+                再生・比較解析
+              </span>
+            </div>
+
+            <p class="text-xs text-slate-300 leading-relaxed">
+              保存したレース・スタート練習ログや10艇デモデータ（OCS未履行／ペナルティ履行）を再生します。記録モードに応じた自動ハイライトと左右シフト波形解析に対応。
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-2.5 pt-1">
+            <a
+              href="history.html"
+              data-nav-link="history.html"
+              data-nav-title="過去データ・デモ再生"
+              class="w-full py-3 px-4 rounded-xl bg-purple-400/20 hover:bg-purple-400/30 border border-purple-400/55 active:scale-[0.99] text-purple-200 font-black text-sm flex items-center justify-center gap-2 transition"
+            >
+              <span>▶ 過去データ・デモを開く</span>
+              <span aria-hidden="true">→</span>
+            </a>
+            <div class="grid grid-cols-2 gap-1.5">
+              <a
+                href="history.html?session=demo"
+                data-nav-link="history.html?session=demo"
+                data-nav-title="レースデモ①（OCSそのまま）"
+                class="py-2 px-2 rounded-lg bg-marine-input hover:bg-marine-panel border border-marine-border text-center text-[11px] font-bold text-slate-300 transition"
+              >
+                デモ① OCS継続
+              </a>
+              <a
+                href="history.html?session=demo_penalty"
+                data-nav-link="history.html?session=demo_penalty"
+                data-nav-title="レースデモ②（ペナルティ履行）"
+                class="py-2 px-2 rounded-lg bg-marine-input hover:bg-marine-panel border border-marine-border text-center text-[11px] font-bold text-slate-300 transition"
+              >
+                デモ② 解消履行
+              </a>
+            </div>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- ==================== 出艇ロガー割当プレビュー（localStorage連動） ==================== -->
+      <section aria-label="現在のロガー割当一覧" class="rounded-2xl bg-marine-panel border border-marine-border p-4 sm:p-5 flex flex-col gap-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-black text-white">📡 現在の出艇ロガー割当（共通データ連動）</h3>
+            <span id="roster-summary-badge" class="px-2 py-0.5 rounded-full bg-sky-400/15 border border-sky-400/35 text-sky-300 text-[10px] font-extrabold tabular-nums">
+              名簿 12名
+            </span>
+          </div>
+          <a
+            href="loggers.html"
+            data-nav-link="loggers.html"
+            data-nav-title="ロガー登録・選手名簿"
+            class="text-xs font-extrabold text-sky-400 hover:text-sky-300 inline-flex items-center gap-1"
+          >
+            <span>割当を変更する</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+
+        <!-- 割当済みロガーチップ一覧 -->
+        <div id="assigned-loggers-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2"></div>
+
+        <!-- 待機（未割当）ロガー表示 -->
+        <div id="standby-loggers-line" class="text-[11px] text-slate-400"></div>
+      </section>
+
+      <!-- ==================== 共通データのバックアップ＆移行 ==================== -->
+      <section aria-label="データバックアップと端末間共有" class="rounded-2xl bg-marine-panel/70 border border-marine-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-xs font-extrabold text-slate-200">💾 端末内の共通データ管理（localStorage）</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">
+            同じGitHub Pages上の <code class="text-slate-300">loggers.html</code> / <code class="text-slate-300">sea.html</code> / <code class="text-slate-300">history.html</code> でロガー割当・名簿を自動共有します。
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            id="copy-backup-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-marine-input hover:bg-marine-card border border-marine-borderLight text-xs font-extrabold text-slate-200 transition"
+          >
+            📋 登録JSONをコピー
+          </button>
+          <a
+            href="dinghy_coach_gps.html"
+            data-nav-link="dinghy_coach_gps.html"
+            data-nav-title="統合プロトタイプ版"
+            class="px-3 py-2 rounded-xl bg-marine-input hover:bg-marine-card border border-marine-border text-xs font-bold text-slate-400 hover:text-slate-200 transition"
+          >
+            旧・統合版を開く
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== フッター ==================== -->
+    <footer class="border-t border-marine-border/70 py-3 px-4 text-center text-[11px] text-slate-500">
+      Dinghy Coach GPS — iPhoneのSafari「共有 ➔ ホーム画面に追加」でフルスクリーン運用できます
+    </footer>
+  </div>
+
+  <!-- ==================== 陸上観戦用 URL & QRコード共有モーダル ==================== -->
+  <div
+    id="share-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="share-modal-title"
+  >
+    <div class="w-full max-w-md rounded-2xl bg-marine-panel border border-marine-borderLight p-5 shadow-2xl flex flex-col gap-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-[10px] font-extrabold text-amber-300">🔒 閲覧専用・誤操作防止</span>
+          <h2 id="share-modal-title" class="text-base font-black text-white">陸上LIVEビューア（viewer.html）共有</h2>
+        </div>
+        <button
+          id="close-share-modal-btn"
+          type="button"
+          class="w-8 h-8 rounded-lg bg-marine-input hover:bg-marine-card border border-marine-border text-slate-400 hover:text-white font-bold text-base flex items-center justify-center"
+          aria-label="閉じる"
+        >
+          ×
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-300 leading-relaxed">
+        陸上の保護者・運営本部・待機選手にこのQRコードまたはURLを共有すると、海面パネルとライブ解析を閲覧専用で見ることができます。
+      </p>
+
+      <!-- QRコードキャンバス表示エリア -->
+      <div class="rounded-2xl bg-marine-input border border-marine-border p-4 flex flex-col items-center justify-center gap-2">
+        <canvas id="qr-canvas" class="rounded-xl shadow-md bg-white"></canvas>
+        <div id="qr-fallback" class="hidden text-xs text-slate-400 py-6 text-center">
+          下のURLコピーボタンから観戦リンクを共有してください
+        </div>
+        <span class="text-[10px] text-slate-400 font-semibold">iPhone標準カメラで読み取り可能</span>
+      </div>
+
+      <!-- URL確認・編集欄（GitHub Pages公開URLの自動検出＆手動補正対応） -->
+      <div class="flex flex-col gap-1.5">
+        <label for="viewer-url-input" class="text-[11px] font-bold text-slate-400">
+          観戦ページURL（GitHub Pages公開先に合わせて調整可能）
+        </label>
+        <input
+          id="viewer-url-input"
+          type="url"
+          class="w-full px-3 py-2 rounded-xl bg-marine-input border border-marine-borderLight text-slate-100 text-sm font-mono focus:outline-none focus:border-sky-400"
+          spellcheck="false"
+        />
+      </div>
+
+      <!-- コピー＆iOSネイティブ共有ボタン -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <button
+          id="copy-viewer-url-btn"
+          type="button"
+          class="py-2.5 px-4 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 transition"
+        >
+          <span>📋 観戦URLをコピー</span>
+        </button>
+        <button
+          id="native-share-btn"
+          type="button"
+          class="py-2.5 px-4 rounded-xl bg-marine-card hover:bg-marine-cardHover border border-marine-borderLight text-slate-100 font-extrabold text-xs flex items-center justify-center gap-1.5 transition"
+        >
+          <span>📤 LINE / AirDrop共有</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== トースト通知（alert()不使用） ==================== -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed left-1/2 top-16 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-marine-panel/95 border border-sky-400 text-slate-100 text-xs font-extrabold shadow-2xl pointer-events-none opacity-0 -translate-y-2 transition-all duration-200 max-w-[92vw] text-center"
+  ></div>
+
+  <script>
+    /* ============================================================
+       1. 共通ストレージキー & 初期マスター定義
+       （loggers.html / sea.html / viewer.html / history.html と共通）
+       ============================================================ */
+    const REGISTRY_STORAGE_KEY = 'dinghy_coach_logger_registry_v1';
+    const SHARED_CONFIG_KEY = 'dinghy_coach_shared_config_v1';
+    const PUBLIC_VIEWER_URL_KEY = 'dinghy_coach_viewer_url_v1';
+
+    const DEFAULT_SAILORS = [
+      { sailorId: 'S01', sail: 'JPN 3550', skipper: 'Rui',   bowOffsetM: 1.0, color: '#22d3ee' },
+      { sailorId: 'S02', sail: 'JPN 4102', skipper: 'Sota',  bowOffsetM: 1.0, color: '#34d399' },
+      { sailorId: 'S03', sail: 'JPN 2981', skipper: 'Yuto',  bowOffsetM: 1.0, color: '#38bdf8' },
+      { sailorId: 'S04', sail: 'JPN 3446', skipper: 'Haru',  bowOffsetM: 1.0, color: '#facc15' },
+      { sailorId: 'S05', sail: 'SGP 150',  skipper: 'Ethan', bowOffsetM: 1.0, color: '#f472b6' },
+      { sailorId: 'S06', sail: 'AUS 772',  skipper: 'Mia',   bowOffsetM: 1.0, color: '#a78bfa' },
+      { sailorId: 'S07', sail: 'NZL 319',  skipper: 'Koa',   bowOffsetM: 1.0, color: '#2dd4bf' },
+      { sailorId: 'S08', sail: 'KOR 512',  skipper: 'Min',   bowOffsetM: 1.0, color: '#fb7185' },
+      { sailorId: 'S09', sail: 'THA 93',   skipper: 'Niran', bowOffsetM: 1.0, color: '#fb923c' },
+      { sailorId: 'S10', sail: 'HKG 804',  skipper: 'Leo',   bowOffsetM: 1.0, color: '#f59e0b' },
+      { sailorId: 'S11', sail: 'JPN 3610', skipper: 'Ren',   bowOffsetM: 1.1, color: '#60a5fa' },
+      { sailorId: 'S12', sail: 'JPN 3705', skipper: 'Mei',   bowOffsetM: 1.0, color: '#4ade80' }
+    ];
+
+    function createDefaultLoggers(sailors) {
+      const list = [];
+      for (let i = 0; i < 12; i++) {
+        const numStr = String(i + 1).padStart(2, '0');
+        const assigned = i < 10 ? sailors[i] : null;
+        list.push({
+          loggerId: `LOG-${numStr}`,
+          shortLabel: `L${numStr}`,
+          slotIdx: i,
+          active: Boolean(assigned),
+          sailorId: assigned ? assigned.sailorId : '',
+          sail: assigned ? assigned.sail : '',
+          skipper: assigned ? assigned.skipper : '',
+          bowOffsetM: assigned ? assigned.bowOffsetM : 1.0,
+          color: assigned ? assigned.color : '#38bdf8'
+        });
+      }
+      return list;
+    }
+
+    /* ============================================================
+       2. トースト通知 & クリップボードコピー（execCommand使用）
+       ============================================================ */
+    let toastTimer = null;
+    function showToast(message, durationMs = 2800) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = message;
+      el.classList.remove('opacity-0', '-translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', '-translate-y-2');
+      }, durationMs);
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('コピーに失敗しました。URL欄から手動でコピーしてください。');
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ============================================================
+       3. ロガー登録データ＆運用設定サマリーの読み込みと描画
+       ============================================================ */
+    function loadOrInitRegistry() {
+      try {
+        const raw = localStorage.getItem(REGISTRY_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.sailors) && Array.isArray(parsed.loggers) && parsed.loggers.length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        // localStorageアクセス制限時は初期値へフォールバック
+      }
+      const initial = {
+        sailors: JSON.parse(JSON.stringify(DEFAULT_SAILORS)),
+        loggers: createDefaultLoggers(DEFAULT_SAILORS)
+      };
+      try {
+        localStorage.setItem(REGISTRY_STORAGE_KEY, JSON.stringify(initial));
+      } catch (e) {
+        // 保存不可環境では無視
+      }
+      return initial;
+    }
+
+    function loadSharedConfig() {
+      const defaults = {
+        startTimerBaseMin: 3,
+        startTimerFreeSec: 10,
+        recallRule: '360',
+        trailDurationSec: 60
+      };
+      try {
+        const raw = localStorage.getItem(SHARED_CONFIG_KEY);
+        if (raw) {
+          return { ...defaults, ...JSON.parse(raw) };
+        }
+      } catch (e) {
+        // 無視して既定値を返す
+      }
+      return defaults;
+    }
+
+    function formatTimerLabel(min, sec) {
+      const total = Math.max(0, (min || 0) * 60 + (sec || 0));
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderDashboardSummary() {
+      const reg = loadOrInitRegistry();
+      const cfg = loadSharedConfig();
+
+      const assigned = reg.loggers.filter(l => l.active && l.sail && l.sail.trim().length > 0);
+      const standby = reg.loggers.filter(l => !l.active || !l.sail || !l.sail.trim().length);
+
+      // ピル＆カードバッジ更新
+      const pillAssigned = document.getElementById('pill-assigned');
+      const cardLoggerBadge = document.getElementById('card-logger-badge');
+      const rosterBadge = document.getElementById('roster-summary-badge');
+      if (pillAssigned) pillAssigned.textContent = `出艇 ${assigned.length} / ${reg.loggers.length}台`;
+      if (cardLoggerBadge) cardLoggerBadge.textContent = `${assigned.length}台 割当済`;
+      if (rosterBadge) rosterBadge.textContent = `名簿 ${reg.sailors.length}名`;
+
+      const pillTimer = document.getElementById('pill-timer');
+      const pillRecall = document.getElementById('pill-recall');
+      const pillTrail = document.getElementById('pill-trail');
+      if (pillTimer) pillTimer.textContent = `⏱ ${formatTimerLabel(cfg.startTimerBaseMin, cfg.startTimerFreeSec)}`;
+      if (pillRecall) {
+        const ruleSuffix = (cfg.recallRule === '360' || cfg.recallRule === '720') ? '°' : '旗';
+        pillRecall.textContent = `🚩 解消: ${cfg.recallRule}${ruleSuffix}`;
+      }
+      if (pillTrail) {
+        pillTrail.textContent = cfg.trailDurationSec === null ? '〰 航跡: 全表示' : `〰 航跡: ${cfg.trailDurationSec}s`;
+      }
+
+      // 出艇ロガーグリッド描画
+      const grid = document.getElementById('assigned-loggers-grid');
+      if (grid) {
+        grid.innerHTML = '';
+        if (assigned.length === 0) {
+          const emptyDiv = document.createElement('div');
+          emptyDiv.className = 'col-span-full py-4 px-3 rounded-xl bg-marine-input border border-dashed border-marine-borderLight text-center text-xs text-slate-400';
+          emptyDiv.textContent = '現在割り当てられているロガーはありません。「ロガー登録・選手名簿」から選手を割り当ててください。';
+          grid.appendChild(emptyDiv);
+        } else {
+          assigned.forEach(lg => {
+            const item = document.createElement('div');
+            item.className = 'px-3 py-2 rounded-xl bg-marine-input border border-marine-border flex items-center gap-2 min-w-0';
+
+            const dot = document.createElement('span');
+            dot.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+            dot.style.backgroundColor = lg.color || '#38bdf8';
+
+            const textWrap = document.createElement('div');
+            textWrap.className = 'min-w-0 flex-1';
+
+            const topLine = document.createElement('div');
+            topLine.className = 'flex items-center gap-1.5';
+
+            const tag = document.createElement('span');
+            tag.className = 'text-[10px] font-black text-sky-400 tabular-nums';
+            tag.textContent = lg.shortLabel;
+
+            const sail = document.createElement('span');
+            sail.className = 'text-xs font-black text-slate-100 truncate';
+            sail.textContent = lg.sail;
+
+            topLine.appendChild(tag);
+            topLine.appendChild(sail);
+
+            const subLine = document.createElement('div');
+            subLine.className = 'text-[10px] text-slate-400 truncate tabular-nums';
+            const bow = Number.isFinite(lg.bowOffsetM) ? lg.bowOffsetM.toFixed(1) : '1.0';
+            subLine.textContent = `${lg.skipper || '-'} / バウ${bow}m`;
+
+            textWrap.appendChild(topLine);
+            textWrap.appendChild(subLine);
+
+            item.appendChild(dot);
+            item.appendChild(textWrap);
+            grid.appendChild(item);
+          });
+        }
+      }
+
+      // 予備・未割当ロガー行
+      const standbyLine = document.getElementById('standby-loggers-line');
+      if (standbyLine) {
+        standbyLine.textContent = standby.length > 0
+          ? `待機・予備ロガー: ${standby.map(s => s.shortLabel).join(', ')}（${standby.length}台 空き）`
+          : 'すべてのロガーが出艇割当済みです';
+      }
+    }
+
+    /* ============================================================
+       4. 陸上観戦用 viewer.html のURL解決 & QRコード描画
+       ============================================================ */
+    function isSandboxedPreviewEnvironment() {
+      const proto = window.location.protocol;
+      const host = window.location.hostname || '';
+      return (
+        proto === 'about:' ||
+        proto === 'blob:' ||
+        proto === 'data:' ||
+        host.includes('usercontent')
+      );
+    }
+
+    function resolveViewerUrl() {
+      try {
+        const saved = localStorage.getItem(PUBLIC_VIEWER_URL_KEY);
+        if (saved && saved.trim()) return saved.trim();
+      } catch (e) {
+        // 無視
+      }
+
+      if (!isSandboxedPreviewEnvironment() && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
+        try {
+          return new URL('viewer.html', window.location.href).href;
+        } catch (e) {
+          // フォールバックへ
+        }
+      }
+      return 'https://your-account.github.io/dinghy-coach-gps/viewer.html';
+    }
+
+    function renderQrCode(urlText) {
+      const canvas = document.getElementById('qr-canvas');
+      const fallback = document.getElementById('qr-fallback');
+      if (!canvas) return;
+
+      try {
+        if (typeof qrcode !== 'function' || !urlText) {
+          throw new Error('QR generator not ready');
+        }
+        const qr = qrcode(0, 'M');
+        qr.addData(urlText);
+        qr.make();
+
+        const moduleCount = qr.getModuleCount();
+        const quietZone = 3;
+        const totalModules = moduleCount + quietZone * 2;
+        const size = 216;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = size * dpr;
+        canvas.height = size * dpr;
+        canvas.style.width = `${size}px`;
+        canvas.style.height = `${size}px`;
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // 白背景（カメラ認識用の余白確保）
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, size, size);
+
+        // モジュール描画（サブピクセル隙間防止）
+        const cell = size / totalModules;
+        ctx.fillStyle = '#071426';
+        for (let r = 0; r < moduleCount; r++) {
+          for (let c = 0; c < moduleCount; c++) {
+            if (qr.isDark(r, c)) {
+              const x = Math.floor((c + quietZone) * cell);
+              const y = Math.floor((r + quietZone) * cell);
+              const w = Math.ceil((c + quietZone + 1) * cell) - x;
+              const h = Math.ceil((r + quietZone + 1) * cell) - y;
+              ctx.fillRect(x, y, w, h);
+            }
+          }
+        }
+        canvas.classList.remove('hidden');
+        if (fallback) fallback.classList.add('hidden');
+      } catch (err) {
+        canvas.classList.add('hidden');
+        if (fallback) fallback.classList.remove('hidden');
+      }
+    }
+
+    function openShareModal() {
+      const modal = document.getElementById('share-modal');
+      const input = document.getElementById('viewer-url-input');
+      if (!modal || !input) return;
+
+      const url = resolveViewerUrl();
+      input.value = url;
+      renderQrCode(url);
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeShareModal() {
+      const modal = document.getElementById('share-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /* ============================================================
+       5. 時計表示 & イベントバインド
+       ============================================================ */
+    function updateClock() {
+      const el = document.getElementById('clock-text');
+      if (!el) return;
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const ss = String(now.getSeconds()).padStart(2, '0');
+      el.textContent = `${hh}:${mm}:${ss}`;
+    }
+
+    function bindEvents() {
+      // 観戦QRモーダル開閉
+      document.getElementById('header-share-btn').addEventListener('click', openShareModal);
+      document.getElementById('card-share-viewer-btn').addEventListener('click', openShareModal);
+      document.getElementById('close-share-modal-btn').addEventListener('click', closeShareModal);
+      document.getElementById('share-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'share-modal') closeShareModal();
+      });
+
+      // 観戦URL編集時のリアルタイムQR更新＆保存
+      const urlInput = document.getElementById('viewer-url-input');
+      urlInput.addEventListener('input', (e) => {
+        const val = e.target.value.trim();
+        try {
+          if (val) localStorage.setItem(PUBLIC_VIEWER_URL_KEY, val);
+          else localStorage.removeItem(PUBLIC_VIEWER_URL_KEY);
+        } catch (err) {
+          // 無視
+        }
+        renderQrCode(val);
+      });
+
+      // 観戦URLコピー
+      document.getElementById('copy-viewer-url-btn').addEventListener('click', () => {
+        const url = urlInput.value.trim() || resolveViewerUrl();
+        copyTextToClipboard(url, '陸上観戦用URL（viewer.html）をコピーしました');
+      });
+
+      // iPhoneネイティブ共有シート（LINE / AirDrop / メール等）
+      document.getElementById('native-share-btn').addEventListener('click', async () => {
+        const url = urlInput.value.trim() || resolveViewerUrl();
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: 'Dinghy Coach GPS - 陸上LIVE観戦',
+              text: '海面パネルとライブ解析（閲覧専用）はこちらからご覧いただけます。',
+              url
+            });
+          } catch (err) {
+            // ユーザーキャンセル時は何もしない
+          }
+        } else {
+          copyTextToClipboard(url, '共有機能が非対応のため観戦URLをコピーしました');
+        }
+      });
+
+      // 登録データJSONバックアップコピー
+      document.getElementById('copy-backup-btn').addEventListener('click', () => {
+        const reg = loadOrInitRegistry();
+        copyTextToClipboard(
+          JSON.stringify(reg, null, 2),
+          'ロガー割当・選手名簿のバックアップJSONをコピーしました'
+        );
+      });
+
+      // プレビュー用サンドボックス内のみ未配置ファイルへの404遷移を防止（GitHub Pages本番では通常遷移）
+      document.querySelectorAll('[data-nav-link]').forEach(link => {
+        link.addEventListener('click', (e) => {
+          if (isSandboxedPreviewEnvironment()) {
+            e.preventDefault();
+            const href = link.getAttribute('data-nav-link');
+            const title = link.getAttribute('data-nav-title') || href;
+            showToast(`GitHub Pages上では「${title} (${href})」へ遷移します`);
+          }
+        });
+      });
+
+      // 別タブでロガー登録が更新された場合に即座にサマリーへ反映
+      window.addEventListener('storage', (e) => {
+        if (e.key === REGISTRY_STORAGE_KEY || e.key === SHARED_CONFIG_KEY) {
+          renderDashboardSummary();
+        }
+      });
+    }
+
+    window.onload = function () {
+      renderDashboardSummary();
+      updateClock();
+      setInterval(updateClock, 1000);
+      bindEvents();
+    };
+  </script>
+</body>
+</html>
