@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#071426" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -99,7 +100,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div class="inline-flex items-center gap-2 text-xs font-extrabold text-sky-400 mb-1">
-              <span>⛵ 運用ハブメニュー</span>
+              <span>⛵ コーチ運用ハブメニュー</span>
               <span class="px-2 py-0.5 rounded-full bg-sky-400/15 border border-sky-400/35 text-[10px]">5画面分割構成</span>
             </div>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -128,7 +129,7 @@
       <!-- ==================== 4画面ナビゲーションカード ==================== -->
       <section aria-label="画面選択メニュー" class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-        <!-- ① 海上コーチ用：海面パネル (sea.html) -->
+        <!-- ① 海上コーチ用：海面パネル (coach.html) -->
         <article class="rounded-2xl bg-marine-card hover:bg-marine-cardHover border-2 border-sky-400/60 p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-lg transition">
           <div class="flex flex-col gap-3">
             <div class="flex items-start justify-between gap-2">
@@ -157,8 +158,8 @@
           <div class="flex flex-col gap-2.5 pt-1">
             <!-- メイン遷移ボタン -->
             <a
-              href="sea.html"
-              data-nav-link="sea.html"
+              href="coach.html"
+              data-nav-link="coach.html"
               data-nav-title="海面パネル（LIVE計測）"
               class="w-full py-3 px-4 rounded-xl bg-gradient-to-b from-sky-400 to-sky-500 hover:from-sky-300 hover:to-sky-400 active:scale-[0.99] text-slate-950 font-black text-sm flex items-center justify-center gap-2 shadow-md transition"
             >
@@ -169,24 +170,24 @@
             <!-- モード直接起動ショートカット -->
             <div class="grid grid-cols-3 gap-1.5">
               <a
-                href="sea.html?mode=run"
-                data-nav-link="sea.html?mode=run"
+                href="coach.html?mode=run"
+                data-nav-link="coach.html?mode=run"
                 data-nav-title="海面パネル（走りモード）"
                 class="py-2 px-2 rounded-lg bg-marine-input hover:bg-marine-panel border border-marine-borderLight text-center text-[11px] font-extrabold text-slate-200 transition"
               >
                 走りモード
               </a>
               <a
-                href="sea.html?mode=start"
-                data-nav-link="sea.html?mode=start"
+                href="coach.html?mode=start"
+                data-nav-link="coach.html?mode=start"
                 data-nav-title="海面パネル（スタート練習）"
                 class="py-2 px-2 rounded-lg bg-marine-input hover:bg-marine-panel border border-marine-borderLight text-center text-[11px] font-extrabold text-slate-200 transition"
               >
                 スタート練習
               </a>
               <a
-                href="sea.html?mode=race"
-                data-nav-link="sea.html?mode=race"
+                href="coach.html?mode=race"
+                data-nav-link="coach.html?mode=race"
                 data-nav-title="海面パネル（レースモード）"
                 class="py-2 px-2 rounded-lg bg-marine-input hover:bg-marine-panel border border-marine-borderLight text-center text-[11px] font-extrabold text-slate-200 transition"
               >
@@ -254,7 +255,7 @@
           </div>
         </article>
 
-        <!-- ③ 陸上観戦用：LIVEビューア (viewer.html) -->
+        <!-- ③ 陸上観戦用：LIVEビューア (index.html) -->
         <article class="rounded-2xl bg-marine-card hover:bg-marine-cardHover border border-marine-borderLight p-4 sm:p-5 flex flex-col justify-between gap-4 shadow-lg transition">
           <div class="flex flex-col gap-3">
             <div class="flex items-start justify-between gap-2">
@@ -276,15 +277,15 @@
             </div>
 
             <p class="text-xs text-slate-300 leading-relaxed">
-              <strong>海面パネル＋ライブ解析のみ</strong>を表示する安全な観戦画面です。マーク移動やタイマー等の設定変更をロックしており、手元での拡大ズームや表示艇チェック比較は自由に行えます。
+              <strong>海面パネル＋ライブ解析のみ</strong>を表示する安全な公開トップページ（<code class="text-amber-300 font-bold">index.html</code>）です。マーク移動やタイマー等の設定変更をロックしており、手元での拡大ズームや表示艇チェック比較は自由に行えます。
             </p>
           </div>
 
           <div class="flex flex-col gap-2.5 pt-1">
             <div class="grid grid-cols-2 gap-2">
               <a
-                href="viewer.html"
-                data-nav-link="viewer.html"
+                href="index.html"
+                data-nav-link="index.html"
                 data-nav-title="陸上LIVEビューア（閲覧専用）"
                 class="py-3 px-3 rounded-xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/55 text-amber-200 font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 transition"
               >
@@ -393,7 +394,7 @@
         <div>
           <h3 class="text-xs font-extrabold text-slate-200">💾 端末内の共通データ管理（localStorage）</h3>
           <p class="text-[11px] text-slate-400 mt-0.5">
-            同じGitHub Pages上の <code class="text-slate-300">loggers.html</code> / <code class="text-slate-300">sea.html</code> / <code class="text-slate-300">history.html</code> でロガー割当・名簿を自動共有します。
+            同じGitHub Pages上の <code class="text-slate-300">loggers.html</code> / <code class="text-slate-300">coach.html</code> / <code class="text-slate-300">history.html</code> でロガー割当・名簿を自動共有します。
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -434,7 +435,7 @@
       <div class="flex items-center justify-between gap-2">
         <div>
           <span class="text-[10px] font-extrabold text-amber-300">🔒 閲覧専用・誤操作防止</span>
-          <h2 id="share-modal-title" class="text-base font-black text-white">陸上LIVEビューア（viewer.html）共有</h2>
+          <h2 id="share-modal-title" class="text-base font-black text-white">陸上LIVEビューア（index.html）共有</h2>
         </div>
         <button
           id="close-share-modal-btn"
@@ -503,11 +504,11 @@
   <script>
     /* ============================================================
        1. 共通ストレージキー & 初期マスター定義
-       （loggers.html / sea.html / viewer.html / history.html と共通）
+       （loggers.html / coach.html / index.html / history.html と共通）
        ============================================================ */
     const REGISTRY_STORAGE_KEY = 'dinghy_coach_logger_registry_v1';
     const SHARED_CONFIG_KEY = 'dinghy_coach_shared_config_v1';
-    const PUBLIC_VIEWER_URL_KEY = 'dinghy_coach_viewer_url_v1';
+    const PUBLIC_VIEWER_URL_KEY = 'dinghy_coach_viewer_url_v2';
 
     const DEFAULT_SAILORS = [
       { sailorId: 'S01', sail: 'JPN 3550', skipper: 'Rui',   bowOffsetM: 1.0, color: '#22d3ee' },
@@ -718,7 +719,7 @@
     }
 
     /* ============================================================
-       4. 陸上観戦用 viewer.html のURL解決 & QRコード描画
+       4. 陸上観戦用 index.html のURL解決 & QRコード描画
        ============================================================ */
     function isSandboxedPreviewEnvironment() {
       const proto = window.location.protocol;
@@ -741,12 +742,12 @@
 
       if (!isSandboxedPreviewEnvironment() && (window.location.protocol === 'https:' || window.location.protocol === 'http:')) {
         try {
-          return new URL('viewer.html', window.location.href).href;
+          return new URL('index.html', window.location.href).href;
         } catch (e) {
           // フォールバックへ
         }
       }
-      return 'https://your-account.github.io/dinghy-coach-gps/viewer.html';
+      return 'https://your-account.github.io/dinghy-coach-gps/index.html';
     }
 
     function renderQrCode(urlText) {
@@ -860,7 +861,7 @@
       // 観戦URLコピー
       document.getElementById('copy-viewer-url-btn').addEventListener('click', () => {
         const url = urlInput.value.trim() || resolveViewerUrl();
-        copyTextToClipboard(url, '陸上観戦用URL（viewer.html）をコピーしました');
+        copyTextToClipboard(url, '陸上観戦用URL（index.html）をコピーしました');
       });
 
       // iPhoneネイティブ共有シート（LINE / AirDrop / メール等）
