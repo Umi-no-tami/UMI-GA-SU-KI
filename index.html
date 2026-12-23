@@ -689,6 +689,14 @@
             <span id="visible-boats-count" class="filter-count">0 / 0艇</span>
           </div>
 
+          <div class="boat-filter-bar">
+            <label class="chk-label">
+              <input id="toggle-potential-line-chk" class="boat-chk" type="checkbox" checked />
+              <span>1位ポテンシャルライン（風軸直交）</span>
+            </label>
+            <span id="potential-leader-label" class="filter-count" style="color:var(--yellow);">---</span>
+          </div>
+
           <div id="boat-cards-list" style="display:flex; flex-direction:column; gap:8px;">
             <div class="live-empty-box">
               <div class="live-status-dot" aria-hidden="true"></div>
@@ -717,6 +725,10 @@
        ============================================================ */
     const REGISTRY_STORAGE_KEY = 'dinghy_coach_logger_registry_v1';
     const SHARED_CONFIG_KEY = 'dinghy_coach_shared_config_v1';
+    const ORIGIN_LAT = 35.29120;
+    const ORIGIN_LON = 139.57250;
+    const METERS_PER_LAT = 111320;
+    const METERS_PER_LON = 111320 * Math.cos(ORIGIN_LAT * Math.PI / 180);
     const MARK_ORDER = ['Pin', 'RC', 'M1', 'M2', '4S', '4P', 'FP', 'FB'];
     const DEFAULT_MARKS = {
       Pin: { id: 'Pin', label: 'Pin', x: -45, y: 0, color: '#fb7185', shape: 'circle', active: true },
@@ -736,16 +748,21 @@
       baseTackAngle: 45,
       showLaylines: true,
       showGrid: true,
+      showPotentialLine: true,
       panelOpen: true,
       fullscreenMap: false,
       soundOn: true,
+      cdRunning: false,
+      cdRemainingSec: 0,
       camX: -18,
       camY: 195,
       zoom: 1.0,
       basePixelsPerMeter: 1.2,
       minZoom: 0.45,
       maxZoom: 100,
-      marks: JSON.parse(JSON.stringify(DEFAULT_MARKS))
+      marks: JSON.parse(JSON.stringify(DEFAULT_MARKS)),
+      liveBoats: [],
+      visibleBoatIds: new Set()
     };
 
     const seaCanvas = document.getElementById('sea-canvas');
@@ -767,6 +784,9 @@
     function degToCompass(d) {
       const dirs = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
       return dirs[Math.round(normalizeDeg(d) / 22.5) % 16];
+    }
+    function latLonToLocal(lat, lon) {
+      return { x: (lon - ORIGIN_LON) * METERS_PER_LON, y: (lat - ORIGIN_LAT) * METERS_PER_LAT };
     }
 
     function loadSharedConfig() {
@@ -862,6 +882,77 @@
       }
     }
 
+    /**
+     * LIVE受信中の艇データから基準風軸に対する1位艇を特定し、
+     * 風軸直交のポテンシャルライン（ラインのみ・文字ラベルなし）を描画する
+     */
+    function drawLeaderPotentialLine() {
+      const leaderLabelEl = document.getElementById('potential-leader-label');
+      if (!state.showPotentialLine) {
+        if (leaderLabelEl) leaderLabelEl.textContent = 'OFF';
+        return;
+      }
+      if (!state.liveBoats.length) {
+        if (leaderLabelEl) leaderLabelEl.textContent = '---';
+        return;
+      }
+      if (state.appMode !== 'run' && state.cdRunning && state.cdRemainingSec > 0) {
+        if (leaderLabelEl) leaderLabelEl.textContent = 'スタート前';
+        return;
+      }
+
+      const wRad = state.baseWindDir * Math.PI / 180;
+      const ux = Math.sin(wRad), uy = Math.cos(wRad);
+      const hasFilter = state.visibleBoatIds && state.visibleBoatIds.size > 0;
+      const candidates = state.liveBoats
+        .filter(b => !hasFilter || state.visibleBoatIds.has(b.id))
+        .map(b => {
+          const pos = (Number.isFinite(b.x) && Number.isFinite(b.y))
+            ? { x: b.x, y: b.y }
+            : (Number.isFinite(b.lat) && Number.isFinite(b.lon) ? latLonToLocal(b.lat, b.lon) : null);
+          if (!pos) return null;
+          const proj = pos.x * ux + pos.y * uy;
+          const score = Number.isFinite(b.score) ? b.score : proj;
+          return { boat: b, x: pos.x, y: pos.y, score };
+        })
+        .filter(Boolean);
+
+      if (!candidates.length) {
+        if (leaderLabelEl) leaderLabelEl.textContent = '---';
+        return;
+      }
+
+      candidates.sort((a, b) => b.score - a.score);
+      const leader = candidates.find(c => !c.boat.finished && (c.boat.leg === undefined || c.boat.leg < 8)) || candidates[0];
+      const rankNum = Number.isFinite(leader.boat.rank) ? leader.boat.rank : 1;
+      if (leaderLabelEl) {
+        leaderLabelEl.textContent = `#${rankNum} ${leader.boat.sail || leader.boat.id || ''}`;
+      }
+
+      const perpX = Math.cos(wRad);
+      const perpY = -Math.sin(wRad);
+      const spanM = 900;
+      const pL = worldToScreen(leader.x - perpX * spanM, leader.y - perpY * spanM);
+      const pR = worldToScreen(leader.x + perpX * spanM, leader.y + perpY * spanM);
+
+      seaCtx.save();
+      seaCtx.strokeStyle = 'rgba(250, 204, 21, 0.22)';
+      seaCtx.lineWidth = 5;
+      seaCtx.beginPath();
+      seaCtx.moveTo(pL.sx, pL.sy);
+      seaCtx.lineTo(pR.sx, pR.sy);
+      seaCtx.stroke();
+
+      seaCtx.strokeStyle = 'rgba(250, 204, 21, 0.88)';
+      seaCtx.lineWidth = 1.8;
+      seaCtx.setLineDash([8, 5]);
+      seaCtx.beginPath();
+      seaCtx.moveTo(pL.sx, pL.sy);
+      seaCtx.lineTo(pR.sx, pR.sy);
+      seaCtx.stroke();
+      seaCtx.restore();
+    }
+
     function renderMap() {
       seaCtx.clearRect(0, 0, seaW, seaH);
       const ppm = state.basePixelsPerMeter * state.zoom;
@@ -886,6 +977,10 @@
         seaCtx.save(); seaCtx.strokeStyle = 'rgba(241, 245, 249, 0.72)'; seaCtx.lineWidth = 2; seaCtx.setLineDash([6, 5]);
         seaCtx.beginPath(); seaCtx.moveTo(sp.sx, sp.sy); seaCtx.lineTo(sr.sx, sr.sy); seaCtx.stroke(); seaCtx.restore();
       }
+
+      // 基準風軸に対する1位艇のポテンシャルライン（LIVE受信時）
+      drawLeaderPotentialLine();
+
       MARK_ORDER.forEach(id => {
         const m = state.marks[id];
         if (!m || !m.active) return;
@@ -966,6 +1061,11 @@
         const btn = document.getElementById('cd-sound-btn');
         btn.textContent = state.soundOn ? '🔔 音ON' : '🔕 消音';
         btn.classList.toggle('muted', !state.soundOn);
+      });
+
+      document.getElementById('toggle-potential-line-chk').addEventListener('change', e => {
+        state.showPotentialLine = e.target.checked;
+        renderMap();
       });
 
       document.getElementById('zoom-in-btn').addEventListener('click', () => { state.zoom = Math.min(state.maxZoom, state.zoom * 1.35); updateZoomUI(); renderMap(); });
