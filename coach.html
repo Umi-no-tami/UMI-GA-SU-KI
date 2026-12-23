@@ -784,114 +784,24 @@
 
           <div class="cfg-card" style="padding:8px 10px; gap:6px;">
             <div class="cfg-head">
-              <span class="live-mode-title">⚡ スタート加速判定 (30s)</span>
-              <span id="live-accel-badge" class="cfg-badge">② 頭打ち判定</span>
+              <span class="live-mode-title">⚡ スタート加速判定 (<span id="live-accel-win-title">30</span>s)</span>
+              <span id="live-accel-badge" class="cfg-badge">② 頭打ち (30s)</span>
             </div>
             <div class="chip-row" id="live-accel-method-row">
               <button class="chip-btn" data-amethod="target" type="button" style="flex:1;">① 目標艇速 到達</button>
               <button class="chip-btn active" data-amethod="peak" type="button" style="flex:1;">② 加速ピーク 頭打ち</button>
             </div>
-          </div>
-
-          <div class="shift-summary-box">
-            <div><div class="ss-label">基準風軸</div><div id="sum-base-wind" class="ss-val">000°</div></div>
-            <div><div class="ss-label">左海面シフト</div><div class="ss-val" style="color:var(--text-sub);">--</div></div>
-            <div><div class="ss-label">右海面シフト</div><div class="ss-val" style="color:var(--text-sub);">--</div></div>
-          </div>
-
-          <div class="boat-filter-bar">
-            <label class="chk-label">
-              <input id="toggle-all-boats-chk" class="boat-chk" type="checkbox" disabled />
-              <span>全体を表示 / 非表示</span>
-            </label>
-            <span id="visible-boats-count" class="filter-count">0 / 0艇</span>
-          </div>
-
-          <div class="boat-filter-bar">
-            <label class="chk-label">
-              <input id="toggle-potential-line-chk" class="boat-chk" type="checkbox" checked />
-              <span>1位ポテンシャルライン（風軸直交）</span>
-            </label>
-            <span id="potential-leader-label" class="filter-count" style="color:var(--yellow);">---</span>
-          </div>
-
-          <div class="live-empty-box">
-            <div class="live-status-dot" aria-hidden="true"></div>
-            <div class="live-empty-title">GPSロガー未接続（LIVE受信待機中）</div>
-            <div class="live-empty-desc">
-              LIVE画面では実ロガー受信まで海面に艇を表示しません。<br>
-              <span id="live-reg-summary" style="color:var(--accent); font-weight:800;"></span>
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
-              <a href="loggers.html" data-nav-link="loggers.html" data-nav-title="ロガー登録・選手名簿" class="gps-place-btn avg">📡 ロガー登録へ</a>
-              <a href="history.html?session=demo" data-nav-link="history.html?session=demo" data-nav-title="過去データ・デモ再生" class="gps-place-btn">▶ デモ再生へ</a>
-            </div>
-          </div>
-        </div>
-
-        <div id="tab-marks" class="tab-body">
-          <div class="cfg-card">
-            <div class="cfg-head">
-              <div class="cfg-title">📍 マーク座標 &amp; GPS設置</div>
-              <button id="reset-marks-btn" class="chip-btn" type="button">初期配置に戻す</button>
-            </div>
-            <div class="cfg-desc">
-              マークはドラッグで微調整できます。iPhone測位では「5秒平均」ボタンで静止平均を取ると誤差を抑えられます。
-            </div>
-          </div>
-          <div id="marks-list" style="display:flex; flex-direction:column; gap:7px;"></div>
-        </div>
-
-        <div id="tab-settings" class="tab-body">
-          <div class="cfg-card">
-            <div class="cfg-head">
-              <div class="cfg-title">📏 ロガー〜バウ（艇首）距離</div>
-              <span id="bow-offset-badge" class="cfg-badge">1.0m 補正</span>
-            </div>
-            <div class="num-input-row">
-              <span>バウ距離:</span>
-              <input id="bow-offset-input" class="num-input" type="number" inputmode="decimal" step="0.1" min="0" max="10" value="1.0" />
-              <span>m</span>
-            </div>
-            <div class="chip-row" id="bow-preset-row">
-              <button class="chip-btn" data-bow="0.0" type="button">0.0m</button>
-              <button class="chip-btn" data-bow="0.5" type="button">0.5m</button>
-              <button class="chip-btn active" data-bow="1.0" type="button">1.0m</button>
-              <button class="chip-btn" data-bow="1.5" type="button">1.5m</button>
-              <button class="chip-btn" data-bow="2.0" type="button">2.0m</button>
-              <button class="chip-btn" data-bow="2.5" type="button">2.5m</button>
-            </div>
-          </div>
-
-          <div class="cfg-card">
-            <div class="cfg-head">
-              <div class="cfg-title">⏱ スタートタイマー設定</div>
-              <span id="timer-total-badge" class="cfg-badge">合計 03:10</span>
-            </div>
-            <div class="chip-row" id="timer-min-row">
-              <button class="chip-btn" data-tmin="15" type="button">15分</button>
-              <button class="chip-btn" data-tmin="10" type="button">10分</button>
-              <button class="chip-btn" data-tmin="5" type="button">5分</button>
-              <button class="chip-btn active" data-tmin="3" type="button">3分</button>
-            </div>
-            <div class="num-input-row">
-              <span>フリー秒: ＋</span>
-              <input id="timer-free-sec-input" class="num-input" type="number" inputmode="numeric" step="1" min="0" max="599" value="10" />
-              <span>秒</span>
-            </div>
-            <div class="chip-row" id="timer-sec-row">
-              <button class="chip-btn" data-tsec="0" type="button">0s</button>
-              <button class="chip-btn" data-tsec="5" type="button">5s</button>
-              <button class="chip-btn active" data-tsec="10" type="button">10s</button>
-              <button class="chip-btn" data-tsec="15" type="button">15s</button>
-              <button class="chip-btn" data-tsec="30" type="button">30s</button>
-            </div>
-            <div class="panel-cd-bar">
-              <span id="panel-cd-val" class="panel-cd-val">03:10</span>
-              <div class="cd-actions">
-                <button id="panel-cd-toggle" class="cd-btn primary" type="button">開始</button>
-                <button id="panel-cd-reset" class="cd-btn" type="button">リセット</button>
-                <button id="panel-cd-sound" class="cd-btn sound-on" type="button">🔔 音</button>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:5px; flex-wrap:wrap; padding-top:4px; border-top:1px dashed var(--border);">
+              <div class="chip-row" id="live-accel-win-row" style="gap:3px;">
+                <button class="chip-btn" data-awin="0" type="button" style="padding:4px 7px; font-size:10px;">0s</button>
+                <button class="chip-btn" data-awin="5" type="button" style="padding:4px 7px; font-size:10px;">5s</button>
+                <button class="chip-btn" data-awin="10" type="button" style="padding:4px 7px; font-size:10px;">10s</button>
+                <button class="chip-btn" data-awin="20" type="button" style="padding:4px 7px; font-size:10px;">20s</button>
+                <button class="chip-btn active" data-awin="30" type="button" style="padding:4px 7px; font-size:10px;">30s</button>
+              </div>
+              <div class="num-input-row" style="gap:4px;">
+                <input id="live-accel-win-input" class="num-input" style="width:58px; padding:4px 6px;" type="number" inputmode="numeric" step="1" min="0" max="300" value="30" aria-label="加速判定フリー秒数" />
+                <span style="font-size:10px;">秒</span>
               </div>
             </div>
           </div>
@@ -914,12 +824,24 @@
           <!-- スタート加速判定（方法① 目標艇速到達 / 方法② 加速ピーク頭打ち） -->
           <div class="cfg-card">
             <div class="cfg-head">
-              <div class="cfg-title">⚡ スタート加速判定（30秒以内）</div>
-              <span id="accel-ref-badge" class="cfg-badge">② 頭打ち判定</span>
+              <div class="cfg-title">⚡ スタート加速判定（<span id="cfg-accel-win-title">30</span>秒以内）</div>
+              <span id="accel-ref-badge" class="cfg-badge">② 頭打ち (30s)</span>
             </div>
             <div class="chip-row" id="accel-method-row">
               <button class="chip-btn" data-amethod="target" type="button">① 目標艇速 到達</button>
               <button class="chip-btn active" data-amethod="peak" type="button">② 加速ピーク 頭打ち</button>
+            </div>
+            <div class="chip-row" id="accel-win-row">
+              <button class="chip-btn" data-awin="0" type="button">0秒</button>
+              <button class="chip-btn" data-awin="5" type="button">5秒</button>
+              <button class="chip-btn" data-awin="10" type="button">10秒</button>
+              <button class="chip-btn" data-awin="20" type="button">20秒</button>
+              <button class="chip-btn active" data-awin="30" type="button">30秒</button>
+            </div>
+            <div class="num-input-row">
+              <span>フリー秒:</span>
+              <input id="accel-win-input" class="num-input" type="number" inputmode="numeric" step="1" min="0" max="300" value="30" />
+              <span>秒</span>
             </div>
             <div id="accel-target-panel" style="display:none; flex-direction:column; gap:6px;">
               <div class="chip-row" id="target-sog-mode-row">
@@ -1020,6 +942,7 @@
       trailDurationSec: 60,
       recallRule: '360',
       startAccelMethod: 'peak',
+      startAccelWindowSec: 30,
       targetSogMode: 'auto',
       manualTargetSog: 4.2,
       startTimerBaseMin: 3,
@@ -1115,6 +1038,7 @@
           startTimerFreeSec: state.startTimerFreeSec,
           recallRule: state.recallRule,
           startAccelMethod: state.startAccelMethod,
+          startAccelWindowSec: state.startAccelWindowSec,
           targetSogMode: state.targetSogMode,
           manualTargetSog: state.manualTargetSog,
           trailDurationSec: state.trailDurationSec,
@@ -1134,6 +1058,7 @@
         if (Number.isFinite(c.startTimerFreeSec)) state.startTimerFreeSec = c.startTimerFreeSec;
         if (c.recallRule && RECALL_BADGES[c.recallRule]) state.recallRule = c.recallRule;
         if (c.startAccelMethod === 'target' || c.startAccelMethod === 'peak') state.startAccelMethod = c.startAccelMethod;
+        if (Number.isFinite(c.startAccelWindowSec) && c.startAccelWindowSec >= 0) state.startAccelWindowSec = Math.min(300, Math.round(c.startAccelWindowSec));
         if (c.targetSogMode === 'auto' || c.targetSogMode === 'manual') state.targetSogMode = c.targetSogMode;
         if (Number.isFinite(c.manualTargetSog) && c.manualTargetSog >= 1) state.manualTargetSog = c.manualTargetSog;
         if (c.trailDurationSec === null || Number.isFinite(c.trailDurationSec)) state.trailDurationSec = c.trailDurationSec;
@@ -1159,9 +1084,23 @@
       const inp = document.getElementById('target-sog-input');
       if (inp && document.activeElement !== inp) inp.value = state.manualTargetSog.toFixed(1);
 
+      // 判定時間（0/5/10/20/30秒＋フリー秒）のUI同期
+      const winSec = Math.max(0, Math.round(state.startAccelWindowSec || 0));
+      const tLive = document.getElementById('live-accel-win-title');
+      const tCfg = document.getElementById('cfg-accel-win-title');
+      if (tLive) tLive.textContent = String(winSec);
+      if (tCfg) tCfg.textContent = String(winSec);
+      document.querySelectorAll('#accel-win-row .chip-btn, #live-accel-win-row .chip-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.awin, 10) === winSec);
+      });
+      const wInp1 = document.getElementById('accel-win-input');
+      const wInp2 = document.getElementById('live-accel-win-input');
+      if (wInp1 && document.activeElement !== wInp1) wInp1.value = String(winSec);
+      if (wInp2 && document.activeElement !== wInp2) wInp2.value = String(winSec);
+
       const badgeTxt = state.startAccelMethod === 'target'
-        ? (state.targetSogMode === 'manual' ? `① 目標 ${state.manualTargetSog.toFixed(1)}kt` : '① 自動 (上位95%)')
-        : '② 頭打ち判定';
+        ? (state.targetSogMode === 'manual' ? `① ${state.manualTargetSog.toFixed(1)}kt (${winSec}s)` : `① 自動95% (${winSec}s)`)
+        : `② 頭打ち (${winSec}s)`;
       const b1 = document.getElementById('accel-ref-badge');
       const b2 = document.getElementById('live-accel-badge');
       if (b1) b1.textContent = badgeTxt;
@@ -1406,25 +1345,50 @@
       const hud = document.getElementById('cd-hud');
       if (hud) hud.classList.toggle('show', state.appMode !== 'run');
       const total = state.startTimerBaseMin * 60 + state.startTimerFreeSec;
-      document.getElementById('timer-total-badge').textContent = `合計 ${formatMMSS(total)}`;
-      const dispSec = state.cdRunning ? state.cdRemainingSec : state.cdRemainingSec;
+      const badgeEl = document.getElementById('timer-total-badge');
+      if (badgeEl) badgeEl.textContent = `合計 ${formatMMSS(total)}`;
+      const dispSec = state.cdRemainingSec;
       const mmss = formatMMSS(dispSec);
       const dispEl = document.getElementById('hud-cd-time');
       const panelEl = document.getElementById('panel-cd-val');
-      if (dispEl) dispEl.textContent = mmss;
-      if (panelEl) panelEl.textContent = mmss;
+      if (dispEl) {
+        dispEl.textContent = mmss;
+        dispEl.classList.remove('warn', 'crit', 'post');
+        if (state.cdRunning) {
+          if (dispSec <= 0) dispEl.classList.add('post');
+          else if (dispSec <= 10) dispEl.classList.add('crit');
+          else if (dispSec <= 60) dispEl.classList.add('warn');
+        }
+      }
+      if (panelEl) {
+        panelEl.textContent = mmss;
+        panelEl.classList.remove('crit', 'post');
+        if (state.cdRunning) {
+          if (dispSec <= 0) panelEl.classList.add('post');
+          else if (dispSec <= 10) panelEl.classList.add('crit');
+        }
+      }
       const statusEl = document.getElementById('hud-cd-status');
       if (statusEl) {
         statusEl.textContent = state.cdRunning
-          ? (dispSec > state.startTimerBaseMin * 60 ? '余裕秒カウント中' : 'カウントダウン中')
+          ? (dispSec <= 0 ? 'START後 経過' : (dispSec > state.startTimerBaseMin * 60 ? '余裕秒カウント中' : 'カウントダウン中'))
           : `待機（既定${state.startTimerBaseMin}分+${state.startTimerFreeSec}秒）`;
       }
       const tTxt = state.cdRunning ? '停止' : '開始';
-      document.getElementById('hud-cd-toggle').textContent = tTxt;
-      document.getElementById('panel-cd-toggle').textContent = tTxt;
-      const sTxt = state.cdSoundOn ? '🔔 音ON' : '🔕 消音';
-      document.getElementById('hud-cd-sound').textContent = sTxt;
-      document.getElementById('panel-cd-sound').textContent = state.cdSoundOn ? '🔔 音' : '🔕 音';
+      const hudToggle = document.getElementById('hud-cd-toggle');
+      const panelToggle = document.getElementById('panel-cd-toggle');
+      if (hudToggle) hudToggle.textContent = tTxt;
+      if (panelToggle) panelToggle.textContent = tTxt;
+      const hudSound = document.getElementById('hud-cd-sound');
+      const panelSound = document.getElementById('panel-cd-sound');
+      if (hudSound) {
+        hudSound.textContent = state.cdSoundOn ? '🔔 音ON' : '🔕 消音';
+        hudSound.classList.toggle('sound-on', state.cdSoundOn);
+      }
+      if (panelSound) {
+        panelSound.textContent = state.cdSoundOn ? '🔔 音' : '🔕 音';
+        panelSound.classList.toggle('sound-on', state.cdSoundOn);
+      }
     }
 
     function updateHeader() {
@@ -1447,18 +1411,45 @@
       state.appMode = mode;
       document.querySelectorAll('#app-mode-group .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.appmode === mode));
       document.querySelectorAll('#live-mode-group .live-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.livemode === mode));
-      document.getElementById('live-mode-sub').textContent = mode === 'race' ? '(レース)' : (mode === 'start' ? '(スタート)' : '(走り・標準)');
+      const subEl = document.getElementById('live-mode-sub');
+      if (subEl) subEl.textContent = mode === 'race' ? '(レース)' : (mode === 'start' ? '(スタート)' : '(走り・標準)');
       fitCourseToView();
       updateHeader();
       renderMap();
     }
 
     function setPanelOpen(open) {
-      state.panelOpen = open;
-      document.getElementById('side-panel').classList.toggle('closed', !open);
+      state.panelOpen = Boolean(open);
+      const panel = document.getElementById('side-panel');
+      if (panel) panel.classList.toggle('closed', !state.panelOpen);
       const lbl = document.getElementById('panel-toggle-label');
-      if (lbl) lbl.textContent = open ? 'パネル閉じる' : 'パネル';
+      if (lbl) lbl.textContent = state.panelOpen ? 'パネル閉じる' : 'パネル';
       setTimeout(resizeCanvases, 30);
+    }
+
+    function syncLoadedConfigChips() {
+      document.querySelectorAll('#bow-preset-row .chip-btn').forEach(b => {
+        b.classList.toggle('active', Math.abs(parseFloat(b.dataset.bow) - state.bowOffsetM) < 0.01);
+      });
+      document.querySelectorAll('#timer-min-row .chip-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.tmin, 10) === state.startTimerBaseMin);
+      });
+      document.querySelectorAll('#timer-sec-row .chip-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.tsec, 10) === state.startTimerFreeSec);
+      });
+      document.querySelectorAll('#recall-rule-row .chip-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.rrule === state.recallRule);
+      });
+      document.querySelectorAll('#trail-range-row .chip-btn').forEach(b => {
+        const match = state.trailDurationSec === null
+          ? b.dataset.trail === 'all'
+          : parseInt(b.dataset.trail, 10) === state.trailDurationSec;
+        b.classList.toggle('active', match);
+      });
+      const trailBadge = document.getElementById('trail-badge');
+      if (trailBadge) {
+        trailBadge.textContent = state.trailDurationSec === null ? '全表示' : `直近 ${state.trailDurationSec}s`;
+      }
     }
 
     function renderMarksTab() {
@@ -1717,6 +1708,25 @@
         }
       });
 
+      // スタート加速判定時間（0 / 5 / 10 / 20 / 30秒 プリセット ＆ フリー秒入力）
+      document.querySelectorAll('#accel-win-row .chip-btn, #live-accel-win-row .chip-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.startAccelWindowSec = Math.max(0, parseInt(b.dataset.awin, 10) || 0);
+          syncAccelUI();
+          saveSharedConfig();
+        });
+      });
+      const onAccelWinInput = e => {
+        const v = parseInt(e.target.value, 10);
+        if (Number.isFinite(v) && v >= 0) {
+          state.startAccelWindowSec = Math.min(300, v);
+          syncAccelUI();
+          saveSharedConfig();
+        }
+      };
+      document.getElementById('accel-win-input').addEventListener('input', onAccelWinInput);
+      document.getElementById('live-accel-win-input').addEventListener('input', onAccelWinInput);
+
       document.querySelectorAll('#trail-range-row .chip-btn').forEach(b => b.addEventListener('click', () => {
         state.trailDurationSec = b.dataset.trail === 'all' ? null : parseInt(b.dataset.trail, 10);
         document.querySelectorAll('#trail-range-row .chip-btn').forEach(x => x.classList.toggle('active', x === b));
@@ -1760,26 +1770,32 @@
     }
 
     window.onload = function () {
-      loadSharedConfig();
-      state.cdRemainingSec = state.startTimerBaseMin * 60 + state.startTimerFreeSec;
-      setPanelOpen(window.innerWidth > 768);
-      renderLoggerSummary();
-      renderMarksTab();
-      bindEvents();
-      const params = new URLSearchParams(window.location.search);
-      const modeParam = params.get('mode');
-      setAppMode(['run', 'start', 'race'].includes(modeParam) ? modeParam : 'run');
-      document.getElementById('wind-dir-slider').value = state.baseWindDir;
-      document.getElementById('tack-angle-slider').value = state.baseTackAngle;
-      document.getElementById('bow-offset-input').value = state.bowOffsetM.toFixed(1);
-      document.getElementById('bow-offset-badge').textContent = `${state.bowOffsetM.toFixed(1)}m 補正`;
-      document.getElementById('timer-free-sec-input').value = state.startTimerFreeSec;
-      document.getElementById('recall-rule-badge').textContent = RECALL_BADGES[state.recallRule] || '360° (1回転)';
-      syncAccelUI();
-      resizeCanvases();
-      fitCourseToView();
-      updateHeader();
-      requestAnimationFrame(tickTimer);
+      try {
+        loadSharedConfig();
+        state.cdRemainingSec = state.startTimerBaseMin * 60 + state.startTimerFreeSec;
+        setPanelOpen(window.innerWidth > 768);
+        renderLoggerSummary();
+        renderMarksTab();
+        bindEvents();
+        const params = new URLSearchParams(window.location.search);
+        const modeParam = params.get('mode');
+        setAppMode(['run', 'start', 'race'].includes(modeParam) ? modeParam : 'run');
+        document.getElementById('wind-dir-slider').value = state.baseWindDir;
+        document.getElementById('tack-angle-slider').value = state.baseTackAngle;
+        document.getElementById('bow-offset-input').value = state.bowOffsetM.toFixed(1);
+        document.getElementById('bow-offset-badge').textContent = `${state.bowOffsetM.toFixed(1)}m 補正`;
+        document.getElementById('timer-free-sec-input').value = state.startTimerFreeSec;
+        document.getElementById('recall-rule-badge').textContent = RECALL_BADGES[state.recallRule] || '360° (1回転)';
+        syncLoadedConfigChips();
+        syncAccelUI();
+        resizeCanvases();
+        fitCourseToView();
+        updateHeader();
+        requestAnimationFrame(tickTimer);
+      } catch (err) {
+        console.error('Initialization error:', err);
+        showToast('初期化中にエラーが発生しました。再読み込みしてください。');
+      }
     };
   </script>
 </body>
