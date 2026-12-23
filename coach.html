@@ -807,6 +807,14 @@
             <span id="visible-boats-count" class="filter-count">0 / 0艇</span>
           </div>
 
+          <div class="boat-filter-bar">
+            <label class="chk-label">
+              <input id="toggle-potential-line-chk" class="boat-chk" type="checkbox" checked />
+              <span>1位ポテンシャルライン（風軸直交）</span>
+            </label>
+            <span id="potential-leader-label" class="filter-count" style="color:var(--yellow);">---</span>
+          </div>
+
           <div class="live-empty-box">
             <div class="live-status-dot" aria-hidden="true"></div>
             <div class="live-empty-title">GPSロガー未接続（LIVE受信待機中）</div>
@@ -1023,6 +1031,7 @@
       cdSoundOn: true,
       showLaylines: true,
       showGrid: true,
+      showPotentialLine: true,
       panelOpen: true,
       fullscreenMap: false,
       camX: -18,
@@ -1031,7 +1040,9 @@
       basePixelsPerMeter: 1.2,
       minZoom: 0.45,
       maxZoom: 100,
-      marks: JSON.parse(JSON.stringify(DEFAULT_MARKS))
+      marks: JSON.parse(JSON.stringify(DEFAULT_MARKS)),
+      liveBoats: [],
+      visibleBoatIds: new Set()
     };
 
     const seaCanvas = document.getElementById('sea-canvas');
@@ -1238,6 +1249,77 @@
       if (sb) sb.style.width = `${Math.max(18, Math.min(150, chosen * ppm))}px`;
     }
 
+    /**
+     * LIVE受信中の艇データから基準風軸に対する1位艇を特定し、
+     * 風軸直交のポテンシャルライン（ラインのみ・文字ラベルなし）を描画する
+     */
+    function drawLeaderPotentialLine() {
+      const leaderLabelEl = document.getElementById('potential-leader-label');
+      if (!state.showPotentialLine) {
+        if (leaderLabelEl) leaderLabelEl.textContent = 'OFF';
+        return;
+      }
+      if (!state.liveBoats.length) {
+        if (leaderLabelEl) leaderLabelEl.textContent = '---';
+        return;
+      }
+      if (state.appMode !== 'run' && state.cdRunning && state.cdRemainingSec > 0) {
+        if (leaderLabelEl) leaderLabelEl.textContent = 'スタート前';
+        return;
+      }
+
+      const wRad = state.baseWindDir * Math.PI / 180;
+      const ux = Math.sin(wRad), uy = Math.cos(wRad);
+      const hasFilter = state.visibleBoatIds && state.visibleBoatIds.size > 0;
+      const candidates = state.liveBoats
+        .filter(b => !hasFilter || state.visibleBoatIds.has(b.id))
+        .map(b => {
+          const pos = (Number.isFinite(b.x) && Number.isFinite(b.y))
+            ? { x: b.x, y: b.y }
+            : (Number.isFinite(b.lat) && Number.isFinite(b.lon) ? latLonToLocal(b.lat, b.lon) : null);
+          if (!pos) return null;
+          const proj = pos.x * ux + pos.y * uy;
+          const score = Number.isFinite(b.score) ? b.score : proj;
+          return { boat: b, x: pos.x, y: pos.y, score };
+        })
+        .filter(Boolean);
+
+      if (!candidates.length) {
+        if (leaderLabelEl) leaderLabelEl.textContent = '---';
+        return;
+      }
+
+      candidates.sort((a, b) => b.score - a.score);
+      const leader = candidates.find(c => !c.boat.finished && (c.boat.leg === undefined || c.boat.leg < 8)) || candidates[0];
+      const rankNum = Number.isFinite(leader.boat.rank) ? leader.boat.rank : 1;
+      if (leaderLabelEl) {
+        leaderLabelEl.textContent = `#${rankNum} ${leader.boat.sail || leader.boat.id || ''}`;
+      }
+
+      const perpX = Math.cos(wRad);
+      const perpY = -Math.sin(wRad);
+      const spanM = 900;
+      const pL = worldToScreen(leader.x - perpX * spanM, leader.y - perpY * spanM);
+      const pR = worldToScreen(leader.x + perpX * spanM, leader.y + perpY * spanM);
+
+      seaCtx.save();
+      seaCtx.strokeStyle = 'rgba(250, 204, 21, 0.22)';
+      seaCtx.lineWidth = 5;
+      seaCtx.beginPath();
+      seaCtx.moveTo(pL.sx, pL.sy);
+      seaCtx.lineTo(pR.sx, pR.sy);
+      seaCtx.stroke();
+
+      seaCtx.strokeStyle = 'rgba(250, 204, 21, 0.88)';
+      seaCtx.lineWidth = 1.8;
+      seaCtx.setLineDash([8, 5]);
+      seaCtx.beginPath();
+      seaCtx.moveTo(pL.sx, pL.sy);
+      seaCtx.lineTo(pR.sx, pR.sy);
+      seaCtx.stroke();
+      seaCtx.restore();
+    }
+
     function renderMap() {
       seaCtx.clearRect(0, 0, seaW, seaH);
       const ppm = state.basePixelsPerMeter * state.zoom;
@@ -1289,96 +1371,9 @@
         }
       }
 
-      MARK_ORDER.forEach(id => {
-        const m = state.marks[id];
-        if (!m || !m.active) return;
-        if (state.appMode === 'start' && id !== 'Pin' && id !== 'RC') return;
-        const { sx, sy } = worldToScreen(m.x, m.y);
-        seaCtx.save();
-        seaCtx.fillStyle = m.color; seaCtx.strokeStyle = '#ffffff'; seaCtx.lineWidth = 2.2;
-        if (m.shape === 'square') {
-          seaCtx.beginPath(); seaCtx.rect(sx - 6.5, sy - 6.5, 13, 13); seaCtx.fill(); seaCtx.stroke();
-        } else {
-          seaCtx.beginPath(); seaCtx.arc(sx, sy, 7, 0, Math.PI * 2); seaCtx.fill(); seaCtx.stroke();
-        }
-        seaCtx.font = '800 11px Inter, sans-serif'; seaCtx.textAlign = 'center'; seaCtx.textBaseline = 'bottom';
-        seaCtx.lineWidth = 3; seaCtx.strokeStyle = 'rgba(7, 20, 38, 0.9)';
-        seaCtx.strokeText(m.label, sx, sy - 10);
-        seaCtx.fillStyle = '#f8fafc'; seaCtx.fillText(m.label, sx, sy - 10);
-        seaCtx.restore();
-      });
-    }
+      // 基準風軸に対する1位艇のポテンシャルライン（LIVE受信時）
+      drawLeaderPotentialLine();
 
-    function renderShiftGraph() {
-      shiftCtx.clearRect(0, 0, shiftW, shiftH);
-      shiftCtx.font = '700 10.5px Inter, sans-serif';
-      shiftCtx.fillStyle = 'rgba(148,163,184,0.88)';
-      shiftCtx.textAlign = 'center';
-      shiftCtx.fillText('ロガー未接続（LIVE受信待機中）', shiftW * 0.5, shiftH * 0.5 + 4);
-    }
-
-    function updateCountdownUI() {
-      const hud = document.getElementById('cd-hud');
-      if (hud) hud.classList.toggle('show', state.appMode !== 'run');
-      const total = state.startTimerBaseMin * 60 + state.startTimerFreeSec;
-      document.getElementById('timer-total-badge').textContent = `合計 ${formatMMSS(total)}`;
-      const dispSec = state.cdRemainingSec;
-      const mmss = formatMMSS(dispSec);
-      const dispEl = document.getElementById('hud-cd-time');
-      const panelEl = document.getElementById('panel-cd-val');
-      if (dispEl) dispEl.textContent = mmss;
-      if (panelEl) panelEl.textContent = mmss;
-      const statusEl = document.getElementById('hud-cd-status');
-      if (statusEl) {
-        statusEl.textContent = state.cdRunning
-          ? (dispSec > state.startTimerBaseMin * 60 ? '余裕秒カウント中' : 'カウントダウン中')
-          : `待機（既定${state.startTimerBaseMin}分+${state.startTimerFreeSec}秒）`;
-      }
-      const tTxt = state.cdRunning ? '停止' : '開始';
-      document.getElementById('hud-cd-toggle').textContent = tTxt;
-      document.getElementById('panel-cd-toggle').textContent = tTxt;
-      const sTxt = state.cdSoundOn ? '🔔 音ON' : '🔕 消音';
-      document.getElementById('hud-cd-sound').textContent = sTxt;
-      document.getElementById('panel-cd-sound').textContent = state.cdSoundOn ? '🔔 音' : '🔕 音';
-    }
-
-    function updateHeader() {
-      const wStr = `${String(Math.round(state.baseWindDir)).padStart(3, '0')}° (${degToCompass(state.baseWindDir)})`;
-      document.getElementById('hdr-wind').textContent = wStr;
-      document.getElementById('sum-base-wind').textContent = `${String(Math.round(state.baseWindDir)).padStart(3, '0')}°`;
-      document.getElementById('cfg-wind-val').textContent = wStr;
-      document.getElementById('hdr-tack').textContent = `${state.baseTackAngle}°`;
-      document.getElementById('cfg-tack-val').textContent = `${state.baseTackAngle}°`;
-      const perp = normalizeDeg(bearingTo(state.marks.Pin.x, state.marks.Pin.y, state.marks.RC.x, state.marks.RC.y) - 90);
-      const bias = angleDiff(state.baseWindDir, perp);
-      const hb = document.getElementById('hdr-bias');
-      if (Math.abs(bias) < 0.4) hb.textContent = 'スクエア (0.0°)';
-      else if (bias > 0) hb.textContent = `RC有利 (+${bias.toFixed(1)}°)`;
-      else hb.textContent = `Pin有利 (${bias.toFixed(1)}°)`;
-      updateCountdownUI();
-    }
-
-    function setAppMode(mode) {
-      state.appMode = mode;
-      document.querySelectorAll('#app-mode-group .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.appmode === mode));
-      document.querySelectorAll('#live-mode-group .live-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.livemode === mode));
-      document.getElementById('live-mode-sub').textContent = mode === 'race' ? '(レース)' : (mode === 'start' ? '(スタート)' : '(走り・標準)');
-      fitCourseToView();
-      updateHeader();
-      renderMap();
-    }
-
-    function setPanelOpen(open) {
-      state.panelOpen = open;
-      document.getElementById('side-panel').classList.toggle('closed', !open);
-      const lbl = document.getElementById('panel-toggle-label');
-      if (lbl) lbl.textContent = open ? 'パネル閉じる' : 'パネル';
-      setTimeout(resizeCanvases, 30);
-    }
-
-    function renderMarksTab() {
-      const box = document.getElementById('marks-list');
-      box.innerHTML = '';
       MARK_ORDER.forEach(id => {
         const m = state.marks[id];
         const ll = localToLatLon(m.x, m.y);
@@ -1648,6 +1643,7 @@
       });
       document.getElementById('opt-laylines').addEventListener('change', e => { state.showLaylines = e.target.checked; renderMap(); });
       document.getElementById('opt-grid').addEventListener('change', e => { state.showGrid = e.target.checked; renderMap(); });
+      document.getElementById('toggle-potential-line-chk').addEventListener('change', e => { state.showPotentialLine = e.target.checked; renderMap(); });
       document.getElementById('reset-marks-btn').addEventListener('click', () => { state.marks = JSON.parse(JSON.stringify(DEFAULT_MARKS)); renderMarksTab(); fitCourseToView(); updateHeader(); renderMap(); });
 
       document.querySelectorAll('[data-nav-link]').forEach(a => a.addEventListener('click', e => {
