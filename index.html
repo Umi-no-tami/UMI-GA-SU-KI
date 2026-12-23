@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#071426" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Viewer GPS" />
+  <meta name="apple-mobile-web-app-title" content="Dinghy LIVE" />
   <title>Dinghy Coach GPS - 陸上LIVEビューア（閲覧専用）</title>
   <style>
     /* ============================================================
@@ -87,18 +87,16 @@
       min-width: 0;
     }
 
-    .nav-home-link {
-      display: inline-flex;
-      align-items: center;
-      padding: 6px 10px;
+    .brand-icon {
+      width: 32px;
+      height: 32px;
       border-radius: 9px;
-      border: 1px solid var(--border-light);
-      background: var(--bg-input);
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       color: var(--accent);
-      font-size: 11.5px;
-      font-weight: 800;
-      text-decoration: none;
-      white-space: nowrap;
       flex-shrink: 0;
     }
 
@@ -586,7 +584,13 @@
   <div id="app-shell" class="app-shell">
     <header class="topbar">
       <div class="brand">
-        <a href="index.html" data-nav-link="index.html" data-nav-title="ホームメニュー" class="nav-home-link">← ホーム</a>
+        <!-- 閲覧専用トップページ（コーチ用ホームへのリンクは非表示） -->
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3L4 19h16L12 3z" />
+            <path d="M12 8v7" />
+          </svg>
+        </div>
         <div>
           <div class="brand-title">陸上LIVEビューア</div>
           <div class="brand-sub">海面パネル＆ライブ解析（閲覧専用）</div>
@@ -708,6 +712,9 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
+    /* ============================================================
+       陸上LIVEビューア（公開トップページ index.html・閲覧専用）
+       ============================================================ */
     const REGISTRY_STORAGE_KEY = 'dinghy_coach_logger_registry_v1';
     const SHARED_CONFIG_KEY = 'dinghy_coach_shared_config_v1';
     const MARK_ORDER = ['Pin', 'RC', 'M1', 'M2', '4S', '4P', 'FP', 'FB'];
@@ -746,12 +753,6 @@
     const shiftCanvas = document.getElementById('shift-canvas');
     const shiftCtx = shiftCanvas.getContext('2d');
     let seaW = 1, seaH = 1, shiftW = 1, shiftH = 1, toastTimer = null;
-
-    function isSandboxedPreviewEnvironment() {
-      const proto = window.location.protocol;
-      const host = window.location.hostname || '';
-      return proto === 'about:' || proto === 'blob:' || proto === 'data:' || host.includes('usercontent');
-    }
 
     function showToast(msg, ms = 2400) {
       const el = document.getElementById('toast');
@@ -839,6 +840,26 @@
       const sb = document.getElementById('scale-bar-line');
       if (st) st.textContent = chosen < 1 ? `${Math.round(chosen * 100)}cm` : `${chosen}m`;
       if (sb) sb.style.width = `${Math.max(18, Math.min(150, chosen * ppm))}px`;
+    }
+
+    function updateLegendForColorMode() {
+      const lt = document.getElementById('legend-title');
+      const lb = document.getElementById('legend-bar');
+      const ll = document.getElementById('legend-labels');
+      if (!lt || !lb || !ll) return;
+      if (state.colorMode === 'axis') {
+        lt.textContent = '理想針路からの偏差（上マーク方向が +）';
+        lb.className = 'legend-bar';
+        ll.innerHTML = `<span style="color:var(--red);">-12° ヘダー</span><span style="color:var(--text-sub);">±0° 基準</span><span style="color:var(--green);">+12° リフト</span>`;
+      } else if (state.colorMode === 'sog') {
+        lt.textContent = '艇速ヒートマップ (SOG)';
+        lb.className = 'legend-bar sog';
+        ll.innerHTML = `<span style="color:#60a5fa;">2.0kt</span><span style="color:var(--green);">3.8kt</span><span style="color:var(--red);">5.6kt</span>`;
+      } else {
+        lt.textContent = '艇ごとの識別カラーで表示中';
+        lb.className = 'legend-bar';
+        ll.innerHTML = `<span style="color:var(--text-sub);">セール色分け</span><span style="color:var(--yellow);">OCS黄色点滅</span>`;
+      }
     }
 
     function renderMap() {
@@ -935,6 +956,7 @@
         b.addEventListener('click', () => {
           state.colorMode = b.dataset.cmode;
           document.querySelectorAll('#color-mode-group .color-btn').forEach(x => x.classList.toggle('active', x === b));
+          updateLegendForColorMode();
           renderMap();
         });
       });
@@ -1004,9 +1026,6 @@
       }, { passive: false });
       seaCanvas.addEventListener('touchend', () => { pinchDist = null; pinchAnchor = null; dragPan = false; });
 
-      document.querySelectorAll('[data-nav-link]').forEach(a => a.addEventListener('click', e => {
-        if (isSandboxedPreviewEnvironment()) { e.preventDefault(); showToast(`GitHub Pages上では「${a.dataset.navTitle}」へ遷移します`); }
-      }));
       window.addEventListener('resize', resizeCanvases);
       window.addEventListener('storage', e => {
         if (e.key === REGISTRY_STORAGE_KEY) renderRegistrySummary();
