@@ -589,6 +589,20 @@
       align-items: center;
       gap: 4px;
     }
+    .accel-win-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      flex-wrap: wrap;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+    .accel-win-chips {
+      display: inline-flex;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
     .num-input-mini {
       width: 64px;
       padding: 4px 6px;
@@ -836,12 +850,25 @@
           <!-- スタート加速判定（方法① 目標艇速到達 / 方法② 加速ピーク頭打ち）切替 -->
           <div class="accel-switch-box">
             <div class="accel-box-head">
-              <span class="live-mode-title">⚡ スタート加速判定 (30s)</span>
+              <span class="live-mode-title">⚡ スタート加速判定 (<span id="accel-win-title">30</span>s)</span>
               <span id="accel-ref-badge" class="accel-badge">② 頭打ち判定</span>
             </div>
             <div class="accel-btn-row" id="accel-method-row">
               <button class="accel-chip" data-amethod="target" type="button">① 目標艇速 到達</button>
               <button class="accel-chip active" data-amethod="peak" type="button">② 加速ピーク 頭打ち</button>
+            </div>
+            <div class="accel-win-row">
+              <div class="accel-win-chips" id="accel-win-row" aria-label="判定時間プリセット">
+                <button class="accel-mini-btn" data-awin="0" type="button">0s</button>
+                <button class="accel-mini-btn" data-awin="5" type="button">5s</button>
+                <button class="accel-mini-btn" data-awin="10" type="button">10s</button>
+                <button class="accel-mini-btn" data-awin="20" type="button">20s</button>
+                <button class="accel-mini-btn active" data-awin="30" type="button">30s</button>
+              </div>
+              <div class="accel-manual-wrap">
+                <input id="accel-win-input" class="num-input-mini" style="width:54px;" type="number" inputmode="numeric" step="1" min="0" max="300" value="30" aria-label="加速判定フリー秒数" />
+                <span style="font-size:10px; color:var(--text-sub); font-weight:800;">秒</span>
+              </div>
             </div>
             <div id="accel-target-panel" class="accel-sub-row" style="display:none;">
               <div class="accel-mode-chips" id="target-sog-mode-row">
@@ -965,6 +992,7 @@
       trailDurationSec: 60,
       recallRule: '360',
       startAccelMethod: 'peak', // 'target': ①目標艇速到達 | 'peak': ②加速ピーク頭打ち（デフォルト）
+      startAccelWindowSec: 30,  // スタート後の加速判定時間（秒：0/5/10/20/30プリセット＋フリー入力）
       targetSogMode: 'auto',    // 'auto': 上位95%自動 | 'manual': 手動入力
       manualTargetSog: 4.2,
       autoTargetSog: 4.25,
@@ -1062,6 +1090,7 @@
         if (c.trailDurationSec === null || Number.isFinite(c.trailDurationSec)) state.trailDurationSec = c.trailDurationSec;
         if (c.recallRule) state.recallRule = c.recallRule;
         if (c.startAccelMethod === 'target' || c.startAccelMethod === 'peak') state.startAccelMethod = c.startAccelMethod;
+        if (Number.isFinite(c.startAccelWindowSec) && c.startAccelWindowSec >= 0) state.startAccelWindowSec = Math.min(300, Math.round(c.startAccelWindowSec));
         if (c.targetSogMode === 'auto' || c.targetSogMode === 'manual') state.targetSogMode = c.targetSogMode;
         if (Number.isFinite(c.manualTargetSog) && c.manualTargetSog >= 1) state.manualTargetSog = c.manualTargetSog;
       } catch (e) {}
@@ -1073,6 +1102,7 @@
         localStorage.setItem(SHARED_CONFIG_KEY, JSON.stringify({
           ...prev,
           startAccelMethod: state.startAccelMethod,
+          startAccelWindowSec: state.startAccelWindowSec,
           targetSogMode: state.targetSogMode,
           manualTargetSog: state.manualTargetSog
         }));
@@ -1099,11 +1129,21 @@
       const inp = document.getElementById('target-sog-input');
       if (inp && document.activeElement !== inp) inp.value = state.manualTargetSog.toFixed(1);
 
+      // 加速判定時間（0/5/10/20/30秒＋フリー秒）のUI同期
+      const winSec = Math.max(0, Math.round(state.startAccelWindowSec || 0));
+      const winTitle = document.getElementById('accel-win-title');
+      if (winTitle) winTitle.textContent = String(winSec);
+      document.querySelectorAll('#accel-win-row .accel-mini-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.awin, 10) === winSec);
+      });
+      const winInp = document.getElementById('accel-win-input');
+      if (winInp && document.activeElement !== winInp) winInp.value = String(winSec);
+
       const badge = document.getElementById('accel-ref-badge');
       if (badge) {
         badge.textContent = state.startAccelMethod === 'target'
-          ? `① 目標 ${getEffectiveTargetSog().toFixed(2)}kt`
-          : '② 頭打ち判定';
+          ? `① ${getEffectiveTargetSog().toFixed(2)}kt (${winSec}s)`
+          : `② 頭打ち (${winSec}s)`;
       }
     }
 
@@ -1811,7 +1851,7 @@
     }
 
     /**
-     * スタート加速評価（30秒以内）：方法①（目標艇速到達）と方法②（加速ピーク頭打ち）の両方を計算し、
+     * スタート加速評価（設定秒数以内）：方法①（目標艇速到達）と方法②（加速ピーク頭打ち）の両方を計算し、
      * 到達タイム（timeLabel）と到達時速度（speedLabel）を返す
      */
     function getStartAccelMetric(boat, tNow) {
@@ -1844,7 +1884,8 @@
         : 0;
       if (tNow < baseT) return { timeLabel: '---', speedLabel: '', done: false, status: 'wait' };
 
-      const windowEnd = baseT + 30;
+      const winSec = Number.isFinite(state.startAccelWindowSec) ? Math.max(0, state.startAccelWindowSec) : 30;
+      const windowEnd = baseT + winSec;
       const limitT = Math.min(windowEnd, tNow);
       const path = boat.path || [];
       const ptBase = getPtAt(boat, baseT);
@@ -1860,6 +1901,9 @@
         const tgt = getEffectiveTargetSog();
         if (ptBase && ptBase.sog >= tgt) {
           return { timeLabel: '0.0s', speedLabel: `${ptBase.sog.toFixed(2)}kt`, done: true, status: 'reached' };
+        }
+        if (winSec === 0) {
+          return { timeLabel: '未達(0s)', speedLabel: ptBase ? `${ptBase.sog.toFixed(2)}kt` : '', done: true, status: 'miss' };
         }
         for (let i = 1; i < path.length; i++) {
           const p1 = path[i];
@@ -1883,6 +1927,9 @@
           : { timeLabel: '計測中', speedLabel: ptNow ? `${ptNow.sog.toFixed(2)}kt` : '', done: false, status: 'measuring' };
       } else {
         // 方法②：加速ピーク頭打ち（2秒間の増加 < 0.05kt が2秒連続した最初の瞬間と速度で確定）
+        if (winSec === 0) {
+          return { timeLabel: '0.0s', speedLabel: ptBase ? `${ptBase.sog.toFixed(2)}kt` : '', done: true, status: 'reached' };
+        }
         const startIdx = path.findIndex(p => p.t >= baseT);
         let flatStreak = 0;
         if (startIdx >= 0) {
@@ -2604,6 +2651,25 @@
         const v = parseFloat(e.target.value);
         if (Number.isFinite(v) && v >= 1 && v <= 15) {
           state.manualTargetSog = Math.round(v * 10) / 10;
+          saveAccelSharedConfig();
+          syncAccelConfigUI();
+          updateCardsAndHud();
+        }
+      });
+
+      // スタート加速判定時間（0 / 5 / 10 / 20 / 30秒 プリセット ＆ フリー秒入力）
+      document.querySelectorAll('#accel-win-row .accel-mini-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.startAccelWindowSec = Math.max(0, parseInt(b.dataset.awin, 10) || 0);
+          saveAccelSharedConfig();
+          syncAccelConfigUI();
+          updateCardsAndHud();
+        });
+      });
+      document.getElementById('accel-win-input').addEventListener('input', e => {
+        const v = parseInt(e.target.value, 10);
+        if (Number.isFinite(v) && v >= 0) {
+          state.startAccelWindowSec = Math.min(300, v);
           saveAccelSharedConfig();
           syncAccelConfigUI();
           updateCardsAndHud();
