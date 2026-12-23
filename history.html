@@ -734,12 +734,12 @@
           </button>
           <div id="session-menu" class="session-menu">
             <button class="session-opt active" data-session="demo" type="button">
-              <span class="session-opt-title"><span style="color:var(--yellow);">●</span> レースデモ① (OCSそのまま)</span>
-              <span class="session-opt-sub">点滅継続・自動:レース</span>
+              <span class="session-opt-title"><span style="color:var(--yellow);">●</span> レースデモ① (THA93履行/HKG804継続)</span>
+              <span class="session-opt-sub">THA93・HKG804がOCS／THA93のみ履行</span>
             </button>
             <button class="session-opt" data-session="demo_penalty" type="button">
-              <span class="session-opt-title"><span style="color:var(--orange);">●</span> レースデモ② (ペナルティ履行)</span>
-              <span class="session-opt-sub">設定解消法を履行・点滅解消</span>
+              <span class="session-opt-title"><span style="color:var(--orange);">●</span> レースデモ② (OCS両艇そのまま)</span>
+              <span class="session-opt-sub">THA93・HKG804ともに未履行・点滅継続</span>
             </button>
             <button class="session-opt" data-session="history_r1" type="button">
               <span class="session-opt-title"><span style="color:var(--accent);">●</span> R1 履歴 (10:15 レース)</span>
@@ -918,8 +918,8 @@
     };
 
     const SESSION_META = {
-      demo:          { label: 'レースデモ① (10艇)', recordedMode: 'race',  penaltyDemo: false, initTime: -15 },
-      demo_penalty:  { label: 'レースデモ② (履行)', recordedMode: 'race',  penaltyDemo: true,  initTime: -12 },
+      demo:          { label: 'レースデモ① (10艇)', recordedMode: 'race',  penaltyDemo: true,  initTime: -15 },
+      demo_penalty:  { label: 'レースデモ② (OCS継続)', recordedMode: 'race',  penaltyDemo: false, initTime: -15 },
       history_r1:    { label: 'R1 履歴 (10:15)',     recordedMode: 'race',  penaltyDemo: true,  initTime: -15 },
       history_start: { label: 'スタート履歴',         recordedMode: 'start', penaltyDemo: true,  initTime: -20 },
       history_run:   { label: '走り履歴',            recordedMode: 'run',   penaltyDemo: false, initTime: 25 }
@@ -938,17 +938,21 @@
       { sailorId: 'S10', sail: 'HKG 804',  skipper: 'Leo',   bowOffsetM: 1.0, color: '#f59e0b' }
     ];
 
+    /* 各スロット艇の走行プロファイル
+       - slot 0〜7 (JPN3550〜KOR512): 正常スタート
+       - slot 8 (THA 93) / slot 9 (HKG 804): 早出スタート（OCS）
+       - gate '4P' 組はゲート通過後に右海面（センター+20m〜レイライン側）の+20%ブローを狙う展開 */
     const SLOT_PROFILES = [
-      { startX: -12, startY: -6.1, accelStartT: -10.8, baseUpKt: 4.58, baseReachKt: 5.38, baseDownKt: 4.66, leg1Tacks: [{ y: 65 }, { y: 175 }], leg2Lane: -15, gate: '4S', leg3Plan: [{ x: -46, y: 150 }, { x: -34, y: 89 }], leg4Tacks: [{ y: 120 }, { y: 230 }], finishOffsetX: -7, scatterZone: { x: -64, y: 422 } },
-      { startX: 16,  startY: -8.2, accelStartT: -8.0,  baseUpKt: 4.52, baseReachKt: 5.26, baseDownKt: 4.58, leg1Tacks: [{ y: 48 }, { y: 138 }], leg2Lane: -6,  gate: '4P', leg3Plan: [], leg4Tacks: [{ y: 105 }, { y: 215 }], finishOffsetX: 4,   scatterZone: { x: 64,  y: 422 } },
-      { startX: -2,  startY: -7.9, accelStartT: -7.8,  baseUpKt: 4.50, baseReachKt: 5.28, baseDownKt: 4.60, leg1Tacks: [{ y: 55 }, { y: 150 }], leg2Lane: -11, gate: '4S', leg3Plan: [{ x: -32, y: 146 }], leg4Tacks: [{ y: 135 }, { y: 245 }], finishOffsetX: -2,  scatterZone: { x: -82, y: 408 } },
-      { startX: -24, startY: -8.6, accelStartT: -7.6,  baseUpKt: 4.46, baseReachKt: 5.18, baseDownKt: 4.52, leg1Tacks: [{ y: 78 }, { y: 185 }], leg2Lane: -2,  gate: '4P', leg3Plan: [{ x: -50, y: 154 }], leg4Tacks: [{ y: 112 }, { y: 210 }], finishOffsetX: 8,   scatterZone: { x: 80,  y: 408 } },
-      { startX: 28,  startY: -8.8, accelStartT: -7.4,  baseUpKt: 4.44, baseReachKt: 5.20, baseDownKt: 4.50, leg1Tacks: [{ y: 42 }, { y: 128 }], leg2Lane: 4,   gate: '4S', leg3Plan: [{ x: -38, y: 148 }], leg4Tacks: [{ y: 145 }, { y: 255 }], finishOffsetX: -10, scatterZone: { x: -56, y: 432 } },
-      { startX: 8,   startY: -9.1, accelStartT: -7.3,  baseUpKt: 4.41, baseReachKt: 5.15, baseDownKt: 4.56, leg1Tacks: [{ y: 60 }, { y: 162 }], leg2Lane: 9,   gate: '4S', leg3Plan: [], leg4Tacks: [{ y: 100 }, { y: 205 }], finishOffsetX: -4,  scatterZone: { x: -74, y: 416 } },
-      { startX: -32, startY: -9.3, accelStartT: -7.1,  baseUpKt: 4.38, baseReachKt: 5.14, baseDownKt: 4.46, leg1Tacks: [{ y: 88 }, { y: 192 }], leg2Lane: 13,  gate: '4P', leg3Plan: [{ x: -42, y: 144 }], leg4Tacks: [{ y: 125 }, { y: 235 }], finishOffsetX: 2,   scatterZone: { x: 56,  y: 434 } },
-      { startX: 36,  startY: -9.5, accelStartT: -7.0,  baseUpKt: 4.35, baseReachKt: 5.10, baseDownKt: 4.54, leg1Tacks: [{ y: 36 }, { y: 118 }], leg2Lane: -18, gate: '4P', leg3Plan: [], leg4Tacks: [{ y: 140 }, { y: 250 }], finishOffsetX: 10,  scatterZone: { x: 76,  y: 418 } },
-      { startX: -20, startY: -9.8, accelStartT: -6.8,  baseUpKt: 4.33, baseReachKt: 5.06, baseDownKt: 4.43, leg1Tacks: [{ y: 70 }, { y: 168 }], leg2Lane: 7,   gate: '4S', leg3Plan: [{ x: -28, y: 138 }], leg4Tacks: [{ y: 118 }, { y: 222 }], finishOffsetX: -8,  scatterZone: { x: -62, y: 414 } },
-      { startX: 22,  startY: -10.1, accelStartT: -6.6, baseUpKt: 4.30, baseReachKt: 5.04, baseDownKt: 4.52, leg1Tacks: [{ y: 52 }, { y: 145 }], leg2Lane: 16,  gate: '4S', leg3Plan: [], leg4Tacks: [{ y: 130 }, { y: 238 }], finishOffsetX: 5,   scatterZone: { x: 62,  y: 412 } }
+      { startX: -12, startY: -8.0, accelStartT: -7.9,  baseUpKt: 4.58, baseReachKt: 5.38, baseDownKt: 4.66, leg1Tacks: [{ y: 65 }, { y: 175 }], leg2Lane: -15, gate: '4S', leg3Plan: [{ x: -46, y: 150 }, { x: -34, y: 89 }], leg4Tacks: [{ y: 132 }, { y: 245 }], finishOffsetX: -9,  scatterZone: { x: -64, y: 428 } },
+      { startX: 16,  startY: -8.2, accelStartT: -7.8,  baseUpKt: 4.52, baseReachKt: 5.26, baseDownKt: 4.58, leg1Tacks: [{ y: 48 }, { y: 138 }], leg2Lane: -6,  gate: '4P', leg3Plan: [],                                       leg4Tacks: [{ y: 145 }, { y: 215 }], finishOffsetX: 5,   scatterZone: { x: 64,  y: 428 } },
+      { startX: -2,  startY: -7.9, accelStartT: -7.7,  baseUpKt: 4.50, baseReachKt: 5.28, baseDownKt: 4.60, leg1Tacks: [{ y: 55 }, { y: 150 }], leg2Lane: -11, gate: '4S', leg3Plan: [{ x: -32, y: 146 }],                     leg4Tacks: [{ y: 120 }, { y: 235 }], finishOffsetX: -3,  scatterZone: { x: -82, y: 416 } },
+      { startX: -24, startY: -8.6, accelStartT: -7.6,  baseUpKt: 4.46, baseReachKt: 5.18, baseDownKt: 4.52, leg1Tacks: [{ y: 78 }, { y: 185 }], leg2Lane: -2,  gate: '4P', leg3Plan: [{ x: -50, y: 154 }],                     leg4Tacks: [{ y: 158 }, { y: 225 }], finishOffsetX: 9,   scatterZone: { x: 80,  y: 416 } },
+      { startX: 28,  startY: -8.8, accelStartT: -7.4,  baseUpKt: 4.44, baseReachKt: 5.20, baseDownKt: 4.50, leg1Tacks: [{ y: 42 }, { y: 128 }], leg2Lane: 4,   gate: '4S', leg3Plan: [{ x: -38, y: 148 }],                     leg4Tacks: [{ y: 148 }, { y: 258 }], finishOffsetX: -11, scatterZone: { x: -56, y: 436 } },
+      { startX: 8,   startY: -9.1, accelStartT: -7.3,  baseUpKt: 4.41, baseReachKt: 5.15, baseDownKt: 4.56, leg1Tacks: [{ y: 60 }, { y: 162 }], leg2Lane: 9,   gate: '4S', leg3Plan: [],                                       leg4Tacks: [{ y: 98 },  { y: 205 }], finishOffsetX: -6,  scatterZone: { x: -74, y: 422 } },
+      { startX: -32, startY: -9.3, accelStartT: -7.1,  baseUpKt: 4.38, baseReachKt: 5.14, baseDownKt: 4.46, leg1Tacks: [{ y: 88 }, { y: 192 }], leg2Lane: 13,  gate: '4P', leg3Plan: [{ x: -42, y: 144 }],                     leg4Tacks: [{ y: 138 }, { y: 208 }], finishOffsetX: 2,   scatterZone: { x: 56,  y: 438 } },
+      { startX: 36,  startY: -9.5, accelStartT: -7.0,  baseUpKt: 4.35, baseReachKt: 5.10, baseDownKt: 4.54, leg1Tacks: [{ y: 36 }, { y: 118 }], leg2Lane: -18, gate: '4P', leg3Plan: [],                                       leg4Tacks: [{ y: 165 }, { y: 232 }], finishOffsetX: 11,  scatterZone: { x: 76,  y: 424 } },
+      { startX: -18, startY: -6.0, accelStartT: -10.8, baseUpKt: 4.48, baseReachKt: 5.18, baseDownKt: 4.54, leg1Tacks: [{ y: 74 }, { y: 176 }], leg2Lane: 7,   gate: '4P', leg3Plan: [{ x: -28, y: 138 }],                     leg4Tacks: [{ y: 152 }, { y: 222 }], finishOffsetX: 7,   scatterZone: { x: 66,  y: 420 } },
+      { startX: 22,  startY: -6.1, accelStartT: -10.6, baseUpKt: 4.40, baseReachKt: 5.12, baseDownKt: 4.52, leg1Tacks: [{ y: 52 }, { y: 145 }], leg2Lane: 16,  gate: '4S', leg3Plan: [],                                       leg4Tacks: [{ y: 136 }, { y: 248 }], finishOffsetX: -1,  scatterZone: { x: -62, y: 420 } }
     ];
 
     const state = {
@@ -1131,15 +1135,86 @@
     function generateSimulationData(penaltyDemo = false) {
       state.simPenaltyMode = penaltyDemo;
       const roster = getRosterFromStorage();
-      const dt = 0.5, startT = -60, maxT = 520;
-      const m1 = state.marks.M1, m2 = state.marks.M2, m4s = state.marks['4S'], m4p = state.marks['4P'], fp = state.marks.FP;
-      const runners = roster.map((r, i) => ({
-        meta: r, x: r.startX, y: r.startY, hdg: 342 + (i % 3) * 3, sogKt: 0.14, tack: -1, leg: 0, wpIdx: 0,
-        tackCount: 0, lastTackT: -999, laylineLocked: false, nextPlanIdx: 0, gybeDipTimer: 0, m1Rank: null, finishTime: null,
-        enableRecall: penaltyDemo && r.slotIdx === 0, recallPhase: 0, spinAccum: 0, spinTarget: 0, recallWpts: [], recallWpIdx: 0, path: []
-      }));
+      const dt = 0.5, startT = -60, maxT = 640;
+      const m1 = state.marks.M1, m2 = state.marks.M2, m4s = state.marks['4S'], m4p = state.marks['4P'], fp = state.marks.FP, fb = state.marks.FB;
+      const pinMk = state.marks.Pin, rcMk = state.marks.RC;
+      const midStartX = (pinMk.x + rcMk.x) * 0.5;
+      const midStartY = (pinMk.y + rcMk.y) * 0.5;
+      const finishMidX = (fp.x + fb.x) * 0.5;
+      const finishY = (fp.y + fb.y) * 0.5;
+      const finishMinX = Math.min(fp.x, fb.x);
+      const finishMaxX = Math.max(fp.x, fb.x);
+
+      // M1・M2・ゲート（4S/4P）の外側回航ウェイポイント定義
+      const m1RoundWpts = [
+        { x: m1.x + 10.5, y: m1.y + 2.0 },  // M1右外側アプローチ
+        { x: m1.x + 1.5,  y: m1.y + 11.5 }, // M1真上（風上側）通過
+        { x: m1.x - 10.5, y: m1.y + 4.5 }   // M1左外側（M2方向出口）
+      ];
+      const m2RoundWpts = [
+        { x: m2.x - 6.5,  y: m2.y + 10.0 }, // M2北西アプローチ
+        { x: m2.x - 11.5, y: m2.y - 1.5 },  // M2左外側通過
+        { x: m2.x - 3.5,  y: m2.y - 10.0 }  // M2南外側（ゲート方向出口）
+      ];
+      const gate4SRoundWpts = [
+        { x: m4s.x + 8.5, y: m4s.y + 1.5 },
+        { x: m4s.x,       y: m4s.y - 8.5 }, // 4S下側（風下側）V字回航
+        { x: m4s.x - 9.0, y: m4s.y + 2.0 }
+      ];
+      const gate4PRoundWpts = [
+        { x: m4p.x - 8.5, y: m4p.y + 1.5 },
+        { x: m4p.x,       y: m4p.y - 8.5 }, // 4P下側（風下側）V字回航
+        { x: m4p.x + 9.0, y: m4p.y + 2.0 }
+      ];
+
+      // リコール対象艇の識別ヘルパー（THA 93 と HKG 804 がOCS、履行するのは THA 93 のみ）
+      const normalizeSailKey = s => String(s || '').replace(/\s+/g, '').toUpperCase();
+      const hasExplicitTha = roster.some(r => normalizeSailKey(r.sail) === 'THA93');
+      const hasExplicitHkg = roster.some(r => normalizeSailKey(r.sail) === 'HKG804');
+
+      const runners = roster.map((r, i) => {
+        const sailKey = normalizeSailKey(r.sail);
+        const isTha93 = hasExplicitTha ? (sailKey === 'THA93') : (r.slotIdx === 8);
+        const isHkg804 = hasExplicitHkg ? (sailKey === 'HKG804') : (r.slotIdx === 9);
+        const isOcsRunner = isTha93 || isHkg804;
+
+        // OCS対象2艇は確実にライン超過スタート、それ以外は正常スタートに統一
+        const initY = isOcsRunner ? (isTha93 ? -6.0 : -6.1) : Math.min(r.startY, -7.9);
+        const initAccelT = isOcsRunner ? (isTha93 ? -10.8 : -10.6) : Math.max(r.accelStartT, -7.9);
+
+        return {
+          meta: r,
+          x: r.startX,
+          y: initY,
+          accelStartT: initAccelT,
+          hdg: 342 + (i % 3) * 3,
+          sogKt: 0.14,
+          tack: -1,
+          leg: 0, // 0:待機, 0.5:リコール履行, 1:Leg1上り, 2:M1外側回航, 3:Leg2リーチ, 4:M2外側回航, 5:Leg3下り, 6:ゲート回航, 7:Leg4上り, 8:フィニッシュ後
+          wpts: [],
+          wpIdx: 0,
+          tackCount: 0,
+          lastTackT: -999,
+          laylineLocked: false,
+          nextPlanIdx: 0,
+          gybeDipTimer: 0,
+          m1Rank: null,
+          finishTime: null,
+          postFinishSteps: 0,
+          enableRecall: penaltyDemo && isTha93, // 履行するのは THA 93 のみ（HKG 804 は未履行のまま継続）
+          recallPhase: 0,
+          spinAccum: 0,
+          spinTarget: 0,
+          recallWpts: [],
+          recallWpIdx: 0,
+          path: []
+        };
+      });
+
       let m1Counter = 0, lastFinishT = 360, allFinished = false;
       const shiftTimeline = [];
+      const wRadBase = state.baseWindDir * Math.PI / 180;
+      const tanTack = Math.tan(state.baseTackAngle * Math.PI / 180);
 
       for (let t = startT; t <= maxT; t += dt) {
         const rt = Math.round(t * 2) / 2;
@@ -1163,91 +1238,291 @@
           const rn = runners[i], m = rn.meta, lw = trueLocalWind(rn.x, rn.y, t);
           const rankPen = rn.m1Rank ? (1 - (rn.m1Rank - 1) * 0.005) : 1;
           const blkPen = blanketed[i] ? 0.95 : 1.0;
+          const gybePen = rn.gybeDipTimer > 0 ? 0.88 : 1.0;
+          if (rn.gybeDipTimer > 0) rn.gybeDipTimer -= dt;
+
           let targetHdg = rn.hdg, targetKt = 0.14;
+          let inRightGust = false;
+
           if (rn.leg === 0) {
-            if (t < m.accelStartT) { targetHdg = normalizeDeg(344 + Math.sin(t * 0.45 + i) * 7); targetKt = 0.14; }
-            else {
-              const ramp = Math.min(1, Math.pow((t - m.accelStartT) / 8.5, 0.88));
-              targetHdg = normalizeDeg(332 - ramp * 16); targetKt = 0.2 + ramp * (m.baseUpKt - 0.2);
-              if (rn.y >= -0.2 || t >= 2.5) { rn.leg = 1; rn.tack = -1; }
+            if (t < rn.accelStartT) {
+              targetHdg = normalizeDeg(344 + Math.sin(t * 0.45 + i) * 7);
+              targetKt = 0.14;
+            } else {
+              const ramp = Math.min(1, Math.pow((t - rn.accelStartT) / 8.5, 0.88));
+              targetHdg = normalizeDeg(332 - ramp * 16);
+              targetKt = 0.2 + ramp * (m.baseUpKt - 0.2);
+              if (rn.y >= -0.2 || t >= 2.5) {
+                rn.leg = 1;
+                rn.tack = -1;
+                rn.tackCount = 0;
+                rn.lastTackT = Math.max(0, t);
+                rn.laylineLocked = false;
+                rn.nextPlanIdx = 0;
+              }
             }
           } else if (rn.leg === 0.5) {
+            // THA 93 のリコール履行（360°/720°回転 または P/I/Z/Uライン復帰）
             if (rn.spinTarget > 0) {
-              targetHdg = normalizeDeg(rn.hdg + 24); targetKt = 2.0; rn.spinAccum += 24;
-              if (rn.spinAccum >= rn.spinTarget) { rn.recallPhase = 2; rn.leg = 1; rn.tack = -1; }
+              targetHdg = normalizeDeg(rn.hdg + 24);
+              targetKt = 2.0;
+              rn.spinAccum += 24;
+              if (rn.spinAccum >= rn.spinTarget) {
+                rn.recallPhase = 2;
+                rn.leg = 1;
+                rn.tack = -1;
+                rn.tackCount = 0;
+                rn.lastTackT = t;
+                rn.laylineLocked = false;
+                rn.nextPlanIdx = 0;
+              }
             } else {
               const wp = rn.recallWpts[rn.recallWpIdx];
-              targetHdg = bearingTo(rn.x, rn.y, wp.x, wp.y); targetKt = m.baseDownKt * 0.95;
+              targetHdg = bearingTo(rn.x, rn.y, wp.x, wp.y);
+              targetKt = m.baseDownKt * 0.95;
               if (Math.hypot(wp.x - rn.x, wp.y - rn.y) < 3.2) {
                 rn.recallWpIdx++;
-                if (rn.recallWpIdx >= rn.recallWpts.length) { rn.recallPhase = 2; rn.leg = 1; rn.tack = 1; }
+                if (rn.recallWpIdx >= rn.recallWpts.length) {
+                  rn.recallPhase = 2;
+                  rn.leg = 1;
+                  rn.tack = 1;
+                  rn.tackCount = 0;
+                  rn.lastTackT = t;
+                  rn.laylineLocked = false;
+                  rn.nextPlanIdx = 0;
+                }
               }
             }
           } else if (rn.leg === 1) {
+            // Leg 1: スタート → M1右外側アプローチ（THA 93 のみリコール履行）
             if (rn.enableRecall && rn.recallPhase === 0 && t >= 3.5) {
-              rn.recallPhase = 1; rn.leg = 0.5;
+              rn.recallPhase = 1;
+              rn.leg = 0.5;
               if (state.recallRule === '360' || state.recallRule === '720') {
-                rn.spinAccum = 0; rn.spinTarget = state.recallRule === '720' ? 736 : 368;
+                rn.spinAccum = 0;
+                rn.spinTarget = state.recallRule === '720' ? 736 : 368;
               } else if (state.recallRule === 'I') {
-                const pMk = state.marks.Pin, rMk = state.marks.RC;
-                const lx = rMk.x - pMk.x, ly = rMk.y - pMk.y;
+                const lx = rcMk.x - pinMk.x, ly = rcMk.y - pinMk.y;
                 const lLen = Math.hypot(lx, ly) || 1;
                 const txU = lx / lLen, tyU = ly / lLen;
                 const nxU = -tyU, nyU = txU;
                 rn.spinTarget = 0;
                 rn.recallWpts = [
-                  { x: pMk.x - txU * 6.5 + nxU * 3.5, y: pMk.y - tyU * 6.5 + nyU * 3.5 },
-                  { x: pMk.x - txU * 7.0 - nxU * 5.8, y: pMk.y - tyU * 7.0 - nyU * 5.8 },
-                  { x: pMk.x + txU * 6.0 - nxU * 4.6, y: pMk.y + tyU * 6.0 - nyU * 4.6 }
+                  { x: pinMk.x - txU * 7.0 + nxU * 3.5, y: pinMk.y - tyU * 7.0 + nyU * 3.5 },
+                  { x: pinMk.x - txU * 7.5 - nxU * 6.0, y: pinMk.y - tyU * 7.5 - nyU * 6.0 },
+                  { x: pinMk.x + txU * 7.5 - nxU * 5.0, y: pinMk.y + tyU * 7.5 - nyU * 5.0 }
                 ];
                 rn.recallWpIdx = 0;
               } else {
-                rn.spinTarget = 0; rn.recallWpts = [{ x: -17, y: -4.6 }, { x: -12.5, y: -4.2 }]; rn.recallWpIdx = 0;
+                const rx = Math.max(pinMk.x + 8, Math.min(rcMk.x - 8, rn.x));
+                rn.spinTarget = 0;
+                rn.recallWpts = [
+                  { x: rx - 2.0, y: -5.8 },
+                  { x: rx + 2.5, y: -5.2 }
+                ];
+                rn.recallWpIdx = 0;
               }
             } else {
-              const tx = m1.x + 8.5, ty = m1.y + 1.5;
-              if (rn.nextPlanIdx < m.leg1Tacks.length && rn.y >= m.leg1Tacks[rn.nextPlanIdx].y && t - rn.lastTackT >= 16) {
-                rn.tack = -rn.tack; rn.lastTackT = t; rn.nextPlanIdx++;
+              const tx = m1RoundWpts[0].x, ty = m1RoundWpts[0].y;
+              const upDist = ty - rn.y;
+              const rightOff = rn.x - tx;
+              if (!rn.laylineLocked) {
+                if (rn.tack === 1 && rightOff >= upDist * tanTack - 4 && upDist > 12) {
+                  if (rn.tackCount < 4) { rn.tack = -1; rn.tackCount++; rn.lastTackT = t; rn.gybeDipTimer = 1.5; }
+                  rn.laylineLocked = true;
+                } else if (rn.tack === -1 && rightOff <= -upDist * tanTack + 4 && upDist > 12) {
+                  if (rn.tackCount < 4) { rn.tack = 1; rn.tackCount++; rn.lastTackT = t; rn.gybeDipTimer = 1.5; }
+                  rn.laylineLocked = true;
+                } else if (rn.nextPlanIdx < m.leg1Tacks.length && rn.y >= m.leg1Tacks[rn.nextPlanIdx].y && t - rn.lastTackT >= 16 && rn.tackCount < 3) {
+                  rn.tack = -rn.tack;
+                  rn.tackCount++;
+                  rn.lastTackT = t;
+                  rn.nextPlanIdx++;
+                  rn.gybeDipTimer = 1.5;
+                }
               }
               const dist = Math.hypot(tx - rn.x, ty - rn.y);
-              targetHdg = dist < 24 ? bearingTo(rn.x, rn.y, tx, ty) : normalizeDeg(lw + rn.tack * state.baseTackAngle);
-              targetKt = m.baseUpKt;
-              if (dist < 10 || rn.y >= ty - 1.5) { rn.leg = 2; if (!rn.m1Rank) rn.m1Rank = ++m1Counter; }
+              targetHdg = (dist < 22 || (rn.laylineLocked && upDist < 26))
+                ? bearingTo(rn.x, rn.y, tx, ty)
+                : normalizeDeg(lw + rn.tack * state.baseTackAngle);
+              targetKt = m.baseUpKt * gybePen;
+
+              if (dist < 8.5 || (rn.y >= ty - 1.5 && Math.abs(rn.x - tx) < 16)) {
+                rn.leg = 2;
+                rn.wpts = m1RoundWpts;
+                rn.wpIdx = 1; // M1真上（風上外側）→ 左外側へ確実に回航
+                if (!rn.m1Rank) rn.m1Rank = ++m1Counter;
+              }
             }
-          } else if (rn.leg === 2 || rn.leg === 3) {
-            const tx = m2.x - 6, ty = m2.y + 4;
-            targetHdg = bearingTo(rn.x, rn.y, tx, ty); targetKt = m.baseReachKt * rankPen;
-            if (Math.hypot(tx - rn.x, ty - rn.y) < 12) rn.leg = 4;
-          } else if (rn.leg === 4 || rn.leg === 5 || rn.leg === 6) {
-            const gate = m.gate === '4S' ? m4s : m4p;
-            const tx = gate.x, ty = gate.y - 6;
-            targetHdg = bearingTo(rn.x, rn.y, tx, ty); targetKt = m.baseDownKt * rankPen;
-            if (Math.hypot(tx - rn.x, ty - rn.y) < 10) { rn.leg = 7; rn.tack = m.gate === '4S' ? -1 : 1; }
+          } else if (rn.leg === 2) {
+            // Leg 2: M1マーク外側回航（ポート回航・反時計回り）
+            const wp = rn.wpts[rn.wpIdx];
+            targetHdg = bearingTo(rn.x, rn.y, wp.x, wp.y);
+            targetKt = m.baseReachKt * 0.92 * rankPen;
+            if (Math.hypot(wp.x - rn.x, wp.y - rn.y) < 6.0) {
+              rn.wpIdx++;
+              if (rn.wpIdx >= rn.wpts.length) {
+                rn.leg = 3;
+                const midX = (m1.x + m2.x) * 0.5 + m.leg2Lane * 0.7;
+                const midY = (m1.y + m2.y) * 0.5 - m.leg2Lane * 0.7;
+                rn.wpts = [{ x: midX, y: midY }, m2RoundWpts[0]];
+                rn.wpIdx = 0;
+              }
+            }
+          } else if (rn.leg === 3) {
+            // Leg 3: M1 → M2 リーチング
+            const wp = rn.wpts[rn.wpIdx];
+            targetHdg = bearingTo(rn.x, rn.y, wp.x, wp.y);
+            targetKt = m.baseReachKt * rankPen;
+            if (Math.hypot(wp.x - rn.x, wp.y - rn.y) < 10.0) {
+              rn.wpIdx++;
+              if (rn.wpIdx >= rn.wpts.length) {
+                rn.leg = 4;
+                rn.wpts = m2RoundWpts;
+                rn.wpIdx = 1; // M2左外側 → 南外側へ確実に回航
+              }
+            }
+          } else if (rn.leg === 4) {
+            // Leg 4: M2マーク外側回航
+            const wp = rn.wpts[rn.wpIdx];
+            targetHdg = bearingTo(rn.x, rn.y, wp.x, wp.y);
+            targetKt = m.baseReachKt * 0.90 * rankPen;
+            if (Math.hypot(wp.x - rn.x, wp.y - rn.y) < 6.0) {
+              rn.wpIdx++;
+              if (rn.wpIdx >= rn.wpts.length) {
+                rn.leg = 5;
+                const gWpts = m.gate === '4S' ? gate4SRoundWpts : gate4PRoundWpts;
+                rn.wpts = [...m.leg3Plan, gWpts[0]];
+                rn.wpIdx = 0;
+              }
+            }
+          } else if (rn.leg === 5) {
+            // Leg 5: M2 → ゲート（4S / 4P）下り
+            const wp = rn.wpts[rn.wpIdx];
+            targetHdg = bearingTo(rn.x, rn.y, wp.x, wp.y);
+            targetKt = m.baseDownKt * rankPen * gybePen;
+            if (Math.hypot(wp.x - rn.x, wp.y - rn.y) < 8.5) {
+              rn.wpIdx++;
+              if (rn.wpIdx >= rn.wpts.length) {
+                rn.leg = 6;
+                rn.wpts = m.gate === '4S' ? gate4SRoundWpts : gate4PRoundWpts;
+                rn.wpIdx = 1; // ゲート下側（風下側）を通って折り返し
+              } else {
+                rn.gybeDipTimer = 1.8;
+              }
+            }
+          } else if (rn.leg === 6) {
+            // Leg 6: ゲート（4S / 4P）外側V字回航
+            const wp = rn.wpts[rn.wpIdx];
+            targetHdg = bearingTo(rn.x, rn.y, wp.x, wp.y);
+            targetKt = m.baseDownKt * 0.86 * rankPen;
+            if (Math.hypot(wp.x - rn.x, wp.y - rn.y) < 5.0) {
+              rn.wpIdx++;
+              if (rn.wpIdx >= rn.wpts.length) {
+                rn.leg = 7;
+                rn.tack = m.gate === '4P' ? 1 : -1; // 4P出口は右海面ブローへポート、4S出口は左へスターボード
+                rn.tackCount = 0;
+                rn.lastTackT = t;
+                rn.laylineLocked = false;
+                rn.nextPlanIdx = 0;
+              }
+            }
           } else if (rn.leg === 7) {
-            const tx = m.finishOffsetX, ty = fp.y;
-            if (rn.nextPlanIdx < m.leg4Tacks.length && rn.y >= m.leg4Tacks[rn.nextPlanIdx].y && t - rn.lastTackT >= 16) {
-              rn.tack = -rn.tack; rn.lastTackT = t; rn.nextPlanIdx++;
+            // Leg 7: ゲート通過後 → FP-FB フィニッシュライン上り
+            // 必ず FP〜FB の間（余裕3m内側）を目標点にする
+            const tx = Math.max(finishMinX + 3.0, Math.min(finishMaxX - 3.0, finishMidX + m.finishOffsetX));
+            const ty = finishY;
+            const upDist = ty - rn.y;
+            const rightOff = rn.x - tx;
+
+            // センターラインから20m右側〜右レイライン側のブロー判定（+20%艇速アップ）
+            const rightFromCenter = (rn.x - midStartX) * Math.cos(wRadBase) - (rn.y - midStartY) * Math.sin(wRadBase);
+            const rightLaylineX = finishMaxX + Math.max(0, upDist) * tanTack + 18;
+            if (rightFromCenter >= 20 && rn.x <= rightLaylineX) {
+              inRightGust = true;
             }
-            const dist = Math.hypot(tx - rn.x, ty - rn.y);
-            targetHdg = dist < 28 ? bearingTo(rn.x, rn.y, tx, ty) : normalizeDeg(lw + rn.tack * state.baseTackAngle);
-            targetKt = m.baseUpKt * rankPen;
-            if (rn.y >= ty) { rn.leg = 8; rn.finishTime = rt; lastFinishT = Math.max(lastFinishT, rt); }
+
+            if (rn.y >= ty - 0.5 && (rn.x < finishMinX + 1.0 || rn.x > finishMaxX - 1.0)) {
+              // 万一FP-FBの外側へオーバーシュートした場合でも確実にライン間へ戻して通過させる
+              targetHdg = bearingTo(rn.x, rn.y, tx, ty - 8.0);
+              rn.laylineLocked = true;
+            } else {
+              if (!rn.laylineLocked) {
+                if (rn.tack === 1 && rightOff >= upDist * tanTack - 4 && upDist > 12) {
+                  if (rn.tackCount < 4) { rn.tack = -1; rn.tackCount++; rn.lastTackT = t; rn.gybeDipTimer = 1.5; }
+                  rn.laylineLocked = true;
+                } else if (rn.tack === -1 && rightOff <= -upDist * tanTack + 4 && upDist > 12) {
+                  if (rn.tackCount < 4) { rn.tack = 1; rn.tackCount++; rn.lastTackT = t; rn.gybeDipTimer = 1.5; }
+                  rn.laylineLocked = true;
+                } else if (rn.nextPlanIdx < m.leg4Tacks.length && rn.y >= m.leg4Tacks[rn.nextPlanIdx].y && t - rn.lastTackT >= 15 && rn.tackCount < 3) {
+                  rn.tack = -rn.tack;
+                  rn.tackCount++;
+                  rn.lastTackT = t;
+                  rn.nextPlanIdx++;
+                  rn.gybeDipTimer = 1.5;
+                }
+              }
+
+              const distToFin = Math.hypot(tx - rn.x, ty - rn.y);
+              if (distToFin < 38 || (rn.laylineLocked && upDist < 42)) {
+                // FP-FBのライン間へ確実に突入（わずかに奥の点を狙って貫通させる）
+                targetHdg = bearingTo(rn.x, rn.y, tx, ty + 4.0);
+              } else {
+                targetHdg = normalizeDeg(lw + rn.tack * state.baseTackAngle);
+              }
+            }
+
+            const gustFactor = inRightGust ? 1.20 : 1.0;
+            targetKt = m.baseUpKt * rankPen * gybePen * gustFactor;
           } else {
-            const sz = m.scatterZone;
-            targetHdg = bearingTo(rn.x, rn.y, sz.x, sz.y);
-            targetKt = Math.max(0.28, Math.min(3.0, Math.hypot(sz.x - rn.x, sz.y - rn.y) * 0.08));
+            // Leg 8: FP-FB ライン通過後、数m抜けてから左右の待機エリアへ減速散開
+            if (rn.postFinishSteps < 6) {
+              rn.postFinishSteps++;
+              targetHdg = rn.hdg;
+              targetKt = Math.max(2.2, rn.sogKt * 0.94);
+            } else {
+              const sz = m.scatterZone;
+              targetHdg = bearingTo(rn.x, rn.y, sz.x, sz.y);
+              targetKt = Math.max(0.28, Math.min(3.0, Math.hypot(sz.x - rn.x, sz.y - rn.y) * 0.08));
+            }
           }
 
-          rn.hdg = steerAngle(rn.hdg, targetHdg, rn.leg === 0.5 ? 26 : 11);
-          rn.sogKt += (targetKt * blkPen - rn.sogKt) * 0.24;
+          const prevX = rn.x, prevY = rn.y;
+          const maxTurn = rn.leg === 0.5 ? 26 : ((rn.leg === 2 || rn.leg === 4 || rn.leg === 6) ? 16 : 11);
+          rn.hdg = steerAngle(rn.hdg, targetHdg, maxTurn);
+          rn.sogKt += (targetKt * blkPen - rn.sogKt) * 0.26;
           const stepM = rn.sogKt * KT_TO_MS * dt;
           const rad = rn.hdg * Math.PI / 180;
-          rn.x += Math.sin(rad) * stepM; rn.y += Math.cos(rad) * stepM;
+          rn.x += Math.sin(rad) * stepM;
+          rn.y += Math.cos(rad) * stepM;
+
+          // FP-FB フィニッシュライン線分交差判定（確実にFPとFBの間を通過した場合のみフィニッシュ）
+          if (rn.leg === 7 && prevY < finishY && rn.y >= finishY) {
+            const frac = (finishY - prevY) / Math.max(0.0001, rn.y - prevY);
+            const crossX = prevX + (rn.x - prevX) * frac;
+            if (crossX >= finishMinX + 0.4 && crossX <= finishMaxX - 0.4) {
+              rn.leg = 8;
+              rn.finishTime = rt - dt * (1 - frac);
+              lastFinishT = Math.max(lastFinishT, rt);
+            }
+          }
 
           const tackDir = angleDiff(rn.hdg, lw) >= 0 ? 1 : -1;
           const isUp = rn.leg === 1 || rn.leg === 7;
           const axisDev = isUp ? (tackDir === 1 ? angleDiff(normalizeDeg(state.baseWindDir + tackDir * state.baseTackAngle), rn.hdg) : angleDiff(rn.hdg, normalizeDeg(state.baseWindDir + tackDir * state.baseTackAngle))) : 0;
-          rn.path.push({ t: rt, x: rn.x, y: rn.y, hdg: rn.hdg, sog: rn.sogKt, vmg: rn.sogKt * Math.abs(Math.cos(angleDiff(rn.hdg, lw) * Math.PI / 180)), wind: lw, axisDev, leg: rn.leg, blanket: blanketed[i] });
+          rn.path.push({
+            t: rt,
+            x: rn.x,
+            y: rn.y,
+            hdg: rn.hdg,
+            sog: rn.sogKt,
+            vmg: rn.sogKt * Math.abs(Math.cos(angleDiff(rn.hdg, lw) * Math.PI / 180)),
+            wind: lw,
+            axisDev,
+            leg: rn.leg,
+            blanket: blanketed[i],
+            gust: inRightGust
+          });
         }
 
         if (Math.abs(rt % 2) < 0.01) {
@@ -1319,7 +1594,8 @@
         wind: steerAngle(a.wind, b.wind, Math.abs(angleDiff(b.wind, a.wind)) * f),
         axisDev: a.axisDev + (b.axisDev - a.axisDev) * f,
         leg: a.leg,
-        blanket: Boolean(a.blanket)
+        blanket: Boolean(a.blanket),
+        gust: Boolean(a.gust)
       };
     }
 
@@ -1657,8 +1933,11 @@
         } else {
           score = pt.leg * 1000;
           if (pt.leg === 1 || pt.leg === 7) score += proj;
-          else if (pt.leg === 2 || pt.leg === 3) score -= Math.hypot(pt.x - state.marks.M2.x, pt.y - state.marks.M2.y);
-          else score -= Math.hypot(pt.x, pt.y - state.marks['4S'].y);
+          else if (pt.leg === 2) score -= Math.hypot(pt.x - (state.marks.M1.x - 10.5), pt.y - (state.marks.M1.y + 4.5));
+          else if (pt.leg === 3) score -= Math.hypot(pt.x - state.marks.M2.x, pt.y - state.marks.M2.y);
+          else if (pt.leg === 4) score -= Math.hypot(pt.x - (state.marks.M2.x - 3.5), pt.y - (state.marks.M2.y - 10.0));
+          else if (pt.leg === 5) score -= Math.hypot(pt.x, pt.y - state.marks['4S'].y);
+          else if (pt.leg === 6) score += (pt.y - state.marks['4S'].y);
         }
         return { boat, pt, startState, startDist, score };
       });
@@ -1843,6 +2122,38 @@
           seaCtx.save(); seaCtx.lineWidth = 1.2; seaCtx.setLineDash([4, 6]);
           seaCtx.strokeStyle = 'rgba(248,113,113,0.34)'; seaCtx.beginPath(); seaCtx.moveTo(sm1.sx, sm1.sy); seaCtx.lineTo(sl.sx, sl.sy); seaCtx.stroke();
           seaCtx.strokeStyle = 'rgba(52,211,153,0.34)'; seaCtx.beginPath(); seaCtx.moveTo(sm1.sx, sm1.sy); seaCtx.lineTo(sr2.sx, sr2.sy); seaCtx.stroke();
+          seaCtx.restore();
+        }
+
+        // ゲート通過後の右海面ブローゾーン（センターライン+20m〜右レイライン側・文字ラベルなし）
+        const hasLeg4Boat = state.boats.some(b => {
+          const ptNow = getPtAt(b, state.currentTime);
+          return ptNow && ptNow.leg >= 7;
+        });
+        if (hasLeg4Boat && fp.active && fb.active && m4p.active) {
+          const tRad = state.baseTackAngle * Math.PI / 180;
+          const tanT = Math.tan(tRad);
+          const gateY = m4p.y;
+          const finY = (fp.y + fb.y) * 0.5;
+          const rightEdgeTopX = Math.max(fp.x, fb.x);
+          const rightEdgeBotX = rightEdgeTopX + Math.max(0, finY - gateY) * tanT;
+          const g1 = worldToScreen(midX + 20, gateY);
+          const g2 = worldToScreen(rightEdgeBotX, gateY);
+          const g3 = worldToScreen(rightEdgeTopX, finY);
+          const g4 = worldToScreen(midX + 20, finY);
+          seaCtx.save();
+          seaCtx.fillStyle = 'rgba(52, 211, 153, 0.065)';
+          seaCtx.strokeStyle = 'rgba(52, 211, 153, 0.26)';
+          seaCtx.lineWidth = 1.1;
+          seaCtx.setLineDash([5, 5]);
+          seaCtx.beginPath();
+          seaCtx.moveTo(g1.sx, g1.sy);
+          seaCtx.lineTo(g2.sx, g2.sy);
+          seaCtx.lineTo(g3.sx, g3.sy);
+          seaCtx.lineTo(g4.sx, g4.sy);
+          seaCtx.closePath();
+          seaCtx.fill();
+          seaCtx.stroke();
           seaCtx.restore();
         }
       }
@@ -2122,7 +2433,8 @@
           }
 
           l3.textContent = 'SOG'; v3.textContent = `${pt.sog.toFixed(2)}kt`;
-          if (pt.blanket) s3.innerHTML = `<span style="color:var(--red);">-5%</span>`;
+          if (pt.gust) s3.innerHTML = `<span style="color:var(--green);">ブロー+20%</span>`;
+          else if (pt.blanket) s3.innerHTML = `<span style="color:var(--red);">-5%</span>`;
 
           l4.textContent = accelTitle;
           v4.innerHTML = `<span style="color:${accCol};">${acc.timeLabel}</span>`;
@@ -2137,7 +2449,9 @@
             v1.innerHTML = `<span style="color:${pt.axisDev >= 0 ? 'var(--green)' : 'var(--red)'};">${pt.axisDev >= 0 ? '+' : ''}${pt.axisDev.toFixed(1)}°</span>`;
           }
           l2.textContent = 'SOG'; v2.textContent = `${pt.sog.toFixed(2)}kt`;
-          if (pt.blanket) s2.innerHTML = `<span style="color:var(--red);">-5%</span>`;
+          if (pt.gust && pt.blanket) s2.innerHTML = `<span style="color:var(--green);">+20%</span> <span style="color:var(--red);">-5%</span>`;
+          else if (pt.gust) s2.innerHTML = `<span style="color:var(--green);">ブロー+20%</span>`;
+          else if (pt.blanket) s2.innerHTML = `<span style="color:var(--red);">-5%</span>`;
           l3.textContent = 'VMG'; v3.textContent = `${pt.vmg.toFixed(2)}kt`;
           l4.textContent = accelTitle;
           v4.innerHTML = `<span style="color:${accCol};">${acc.timeLabel}</span>`;
@@ -2146,7 +2460,8 @@
           l1.textContent = '基準軸偏差';
           v1.innerHTML = `<span style="color:${pt.axisDev >= 0 ? 'var(--green)' : 'var(--red)'};">${pt.axisDev >= 0 ? '+' : ''}${pt.axisDev.toFixed(1)}°</span>`;
           l2.textContent = 'SOG'; v2.textContent = `${pt.sog.toFixed(2)}kt`;
-          if (pt.blanket) s2.innerHTML = `<span style="color:var(--red);">-5%</span>`;
+          if (pt.gust) s2.innerHTML = `<span style="color:var(--green);">ブロー+20%</span>`;
+          else if (pt.blanket) s2.innerHTML = `<span style="color:var(--red);">-5%</span>`;
           l3.textContent = 'VMG'; v3.textContent = `${pt.vmg.toFixed(2)}kt`;
           l4.textContent = 'COG'; v4.textContent = `${String(Math.round(pt.hdg)).padStart(3, '0')}°`;
         }
