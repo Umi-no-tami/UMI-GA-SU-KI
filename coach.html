@@ -1376,6 +1376,96 @@
 
       MARK_ORDER.forEach(id => {
         const m = state.marks[id];
+        if (!m || !m.active) return;
+        if (state.appMode === 'start' && id !== 'Pin' && id !== 'RC') return;
+        const { sx, sy } = worldToScreen(m.x, m.y);
+        seaCtx.save();
+        seaCtx.fillStyle = m.color; seaCtx.strokeStyle = '#ffffff'; seaCtx.lineWidth = 2.2;
+        if (m.shape === 'square') {
+          seaCtx.beginPath(); seaCtx.rect(sx - 6.5, sy - 6.5, 13, 13); seaCtx.fill(); seaCtx.stroke();
+        } else {
+          seaCtx.beginPath(); seaCtx.arc(sx, sy, 7, 0, Math.PI * 2); seaCtx.fill(); seaCtx.stroke();
+        }
+        seaCtx.font = '800 11px Inter, sans-serif'; seaCtx.textAlign = 'center'; seaCtx.textBaseline = 'bottom';
+        seaCtx.lineWidth = 3; seaCtx.strokeStyle = 'rgba(7, 20, 38, 0.9)';
+        seaCtx.strokeText(m.label, sx, sy - 10);
+        seaCtx.fillStyle = '#f8fafc'; seaCtx.fillText(m.label, sx, sy - 10);
+        seaCtx.restore();
+      });
+    }
+
+    function renderShiftGraph() {
+      shiftCtx.clearRect(0, 0, shiftW, shiftH);
+      shiftCtx.font = '700 10.5px Inter, sans-serif';
+      shiftCtx.fillStyle = 'rgba(148,163,184,0.88)';
+      shiftCtx.textAlign = 'center';
+      shiftCtx.fillText('ロガー未接続（LIVE受信待機中）', shiftW * 0.5, shiftH * 0.5 + 4);
+    }
+
+    function updateCountdownUI() {
+      const hud = document.getElementById('cd-hud');
+      if (hud) hud.classList.toggle('show', state.appMode !== 'run');
+      const total = state.startTimerBaseMin * 60 + state.startTimerFreeSec;
+      document.getElementById('timer-total-badge').textContent = `合計 ${formatMMSS(total)}`;
+      const dispSec = state.cdRunning ? state.cdRemainingSec : state.cdRemainingSec;
+      const mmss = formatMMSS(dispSec);
+      const dispEl = document.getElementById('hud-cd-time');
+      const panelEl = document.getElementById('panel-cd-val');
+      if (dispEl) dispEl.textContent = mmss;
+      if (panelEl) panelEl.textContent = mmss;
+      const statusEl = document.getElementById('hud-cd-status');
+      if (statusEl) {
+        statusEl.textContent = state.cdRunning
+          ? (dispSec > state.startTimerBaseMin * 60 ? '余裕秒カウント中' : 'カウントダウン中')
+          : `待機（既定${state.startTimerBaseMin}分+${state.startTimerFreeSec}秒）`;
+      }
+      const tTxt = state.cdRunning ? '停止' : '開始';
+      document.getElementById('hud-cd-toggle').textContent = tTxt;
+      document.getElementById('panel-cd-toggle').textContent = tTxt;
+      const sTxt = state.cdSoundOn ? '🔔 音ON' : '🔕 消音';
+      document.getElementById('hud-cd-sound').textContent = sTxt;
+      document.getElementById('panel-cd-sound').textContent = state.cdSoundOn ? '🔔 音' : '🔕 音';
+    }
+
+    function updateHeader() {
+      const wStr = `${String(Math.round(state.baseWindDir)).padStart(3, '0')}° (${degToCompass(state.baseWindDir)})`;
+      document.getElementById('hdr-wind').textContent = wStr;
+      document.getElementById('sum-base-wind').textContent = `${String(Math.round(state.baseWindDir)).padStart(3, '0')}°`;
+      document.getElementById('cfg-wind-val').textContent = wStr;
+      document.getElementById('hdr-tack').textContent = `${state.baseTackAngle}°`;
+      document.getElementById('cfg-tack-val').textContent = `${state.baseTackAngle}°`;
+      const perp = normalizeDeg(bearingTo(state.marks.Pin.x, state.marks.Pin.y, state.marks.RC.x, state.marks.RC.y) - 90);
+      const bias = angleDiff(state.baseWindDir, perp);
+      const hb = document.getElementById('hdr-bias');
+      if (Math.abs(bias) < 0.4) hb.textContent = 'スクエア (0.0°)';
+      else if (bias > 0) hb.textContent = `RC有利 (+${bias.toFixed(1)}°)`;
+      else hb.textContent = `Pin有利 (${bias.toFixed(1)}°)`;
+      updateCountdownUI();
+    }
+
+    function setAppMode(mode) {
+      state.appMode = mode;
+      document.querySelectorAll('#app-mode-group .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.appmode === mode));
+      document.querySelectorAll('#live-mode-group .live-mode-btn').forEach(b => b.classList.toggle('active', b.dataset.livemode === mode));
+      document.getElementById('live-mode-sub').textContent = mode === 'race' ? '(レース)' : (mode === 'start' ? '(スタート)' : '(走り・標準)');
+      fitCourseToView();
+      updateHeader();
+      renderMap();
+    }
+
+    function setPanelOpen(open) {
+      state.panelOpen = open;
+      document.getElementById('side-panel').classList.toggle('closed', !open);
+      const lbl = document.getElementById('panel-toggle-label');
+      if (lbl) lbl.textContent = open ? 'パネル閉じる' : 'パネル';
+      setTimeout(resizeCanvases, 30);
+    }
+
+    function renderMarksTab() {
+      const box = document.getElementById('marks-list');
+      box.innerHTML = '';
+      MARK_ORDER.forEach(id => {
+        const m = state.marks[id];
         const ll = localToLatLon(m.x, m.y);
         const row = document.createElement('div');
         row.className = 'mark-row';
