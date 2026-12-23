@@ -966,18 +966,18 @@
     ];
 
     /* 各スロット艇の走行プロファイル
-       - slot 0〜7 (JPN3550〜KOR512): 正常スタート（T=+0.3s〜+1.6s通過・OCSなし）
+       - slot 0〜7 (JPN3550〜KOR512): 正常スタート（T=+0.5s〜+2.0s通過・OCSなし）
        - slot 8 (THA 93) / slot 9 (HKG 804): スタート約1秒前にライン通過するギリギリのOCS
        - gate '4P' 組はゲート通過後に右海面（センター+20m〜レイライン側）の+20%ブローを狙う展開 */
     const SLOT_PROFILES = [
-      { startX: -12, targetCrossT: 0.3,  baseUpKt: 4.58, baseReachKt: 5.38, baseDownKt: 4.66, leg1Tacks: [{ y: 65 }, { y: 175 }], leg2Lane: -15, gate: '4S', leg3Plan: [{ x: -46, y: 150 }, { x: -34, y: 89 }], leg4Tacks: [{ y: 132 }, { y: 245 }], finishOffsetX: -9,  scatterZone: { x: -64, y: 428 } },
-      { startX: 16,  targetCrossT: 0.5,  baseUpKt: 4.52, baseReachKt: 5.26, baseDownKt: 4.58, leg1Tacks: [{ y: 48 }, { y: 138 }], leg2Lane: -6,  gate: '4P', leg3Plan: [],                                       leg4Tacks: [{ y: 145 }, { y: 215 }], finishOffsetX: 5,   scatterZone: { x: 64,  y: 428 } },
-      { startX: -2,  targetCrossT: 0.6,  baseUpKt: 4.50, baseReachKt: 5.28, baseDownKt: 4.60, leg1Tacks: [{ y: 55 }, { y: 150 }], leg2Lane: -11, gate: '4S', leg3Plan: [{ x: -32, y: 146 }],                     leg4Tacks: [{ y: 120 }, { y: 235 }], finishOffsetX: -3,  scatterZone: { x: -82, y: 416 } },
-      { startX: -24, targetCrossT: 0.8,  baseUpKt: 4.46, baseReachKt: 5.18, baseDownKt: 4.52, leg1Tacks: [{ y: 78 }, { y: 185 }], leg2Lane: -2,  gate: '4P', leg3Plan: [{ x: -50, y: 154 }],                     leg4Tacks: [{ y: 158 }, { y: 225 }], finishOffsetX: 9,   scatterZone: { x: 80,  y: 416 } },
-      { startX: 28,  targetCrossT: 1.0,  baseUpKt: 4.44, baseReachKt: 5.20, baseDownKt: 4.50, leg1Tacks: [{ y: 42 }, { y: 128 }], leg2Lane: 4,   gate: '4S', leg3Plan: [{ x: -38, y: 148 }],                     leg4Tacks: [{ y: 148 }, { y: 258 }], finishOffsetX: -11, scatterZone: { x: -56, y: 436 } },
-      { startX: 8,   targetCrossT: 1.1,  baseUpKt: 4.41, baseReachKt: 5.15, baseDownKt: 4.56, leg1Tacks: [{ y: 60 }, { y: 162 }], leg2Lane: 9,   gate: '4S', leg3Plan: [],                                       leg4Tacks: [{ y: 98 },  { y: 205 }], finishOffsetX: -6,  scatterZone: { x: -74, y: 422 } },
-      { startX: -32, targetCrossT: 1.3,  baseUpKt: 4.38, baseReachKt: 5.14, baseDownKt: 4.46, leg1Tacks: [{ y: 88 }, { y: 192 }], leg2Lane: 13,  gate: '4P', leg3Plan: [{ x: -42, y: 144 }],                     leg4Tacks: [{ y: 138 }, { y: 208 }], finishOffsetX: 2,   scatterZone: { x: 56,  y: 438 } },
-      { startX: 36,  targetCrossT: 1.6,  baseUpKt: 4.35, baseReachKt: 5.10, baseDownKt: 4.54, leg1Tacks: [{ y: 36 }, { y: 118 }], leg2Lane: -18, gate: '4P', leg3Plan: [],                                       leg4Tacks: [{ y: 165 }, { y: 232 }], finishOffsetX: 11,  scatterZone: { x: 76,  y: 424 } },
+      { startX: -12, targetCrossT: 0.5,  baseUpKt: 4.58, baseReachKt: 5.38, baseDownKt: 4.66, leg1Tacks: [{ y: 65 }, { y: 175 }], leg2Lane: -15, gate: '4S', leg3Plan: [{ x: -46, y: 150 }, { x: -34, y: 89 }], leg4Tacks: [{ y: 132 }, { y: 245 }], finishOffsetX: -9,  scatterZone: { x: -64, y: 428 } },
+      { startX: 16,  targetCrossT: 0.7,  baseUpKt: 4.52, baseReachKt: 5.26, baseDownKt: 4.58, leg1Tacks: [{ y: 48 }, { y: 138 }], leg2Lane: -6,  gate: '4P', leg3Plan: [],                                       leg4Tacks: [{ y: 145 }, { y: 215 }], finishOffsetX: 5,   scatterZone: { x: 64,  y: 428 } },
+      { startX: -2,  targetCrossT: 0.9,  baseUpKt: 4.50, baseReachKt: 5.28, baseDownKt: 4.60, leg1Tacks: [{ y: 55 }, { y: 150 }], leg2Lane: -11, gate: '4S', leg3Plan: [{ x: -32, y: 146 }],                     leg4Tacks: [{ y: 120 }, { y: 235 }], finishOffsetX: -3,  scatterZone: { x: -82, y: 416 } },
+      { startX: -24, targetCrossT: 1.1,  baseUpKt: 4.46, baseReachKt: 5.18, baseDownKt: 4.52, leg1Tacks: [{ y: 78 }, { y: 185 }], leg2Lane: -2,  gate: '4P', leg3Plan: [{ x: -50, y: 154 }],                     leg4Tacks: [{ y: 158 }, { y: 225 }], finishOffsetX: 9,   scatterZone: { x: 80,  y: 416 } },
+      { startX: 28,  targetCrossT: 1.3,  baseUpKt: 4.44, baseReachKt: 5.20, baseDownKt: 4.50, leg1Tacks: [{ y: 42 }, { y: 128 }], leg2Lane: 4,   gate: '4S', leg3Plan: [{ x: -38, y: 148 }],                     leg4Tacks: [{ y: 148 }, { y: 258 }], finishOffsetX: -11, scatterZone: { x: -56, y: 436 } },
+      { startX: 8,   targetCrossT: 1.5,  baseUpKt: 4.41, baseReachKt: 5.15, baseDownKt: 4.56, leg1Tacks: [{ y: 60 }, { y: 162 }], leg2Lane: 9,   gate: '4S', leg3Plan: [],                                       leg4Tacks: [{ y: 98 },  { y: 205 }], finishOffsetX: -6,  scatterZone: { x: -74, y: 422 } },
+      { startX: -32, targetCrossT: 1.7,  baseUpKt: 4.38, baseReachKt: 5.14, baseDownKt: 4.46, leg1Tacks: [{ y: 88 }, { y: 192 }], leg2Lane: 13,  gate: '4P', leg3Plan: [{ x: -42, y: 144 }],                     leg4Tacks: [{ y: 138 }, { y: 208 }], finishOffsetX: 2,   scatterZone: { x: 56,  y: 438 } },
+      { startX: 36,  targetCrossT: 2.0,  baseUpKt: 4.35, baseReachKt: 5.10, baseDownKt: 4.54, leg1Tacks: [{ y: 36 }, { y: 118 }], leg2Lane: -18, gate: '4P', leg3Plan: [],                                       leg4Tacks: [{ y: 165 }, { y: 232 }], finishOffsetX: 11,  scatterZone: { x: 76,  y: 424 } },
       { startX: -18, targetCrossT: -1.0, baseUpKt: 4.48, baseReachKt: 5.18, baseDownKt: 4.54, leg1Tacks: [{ y: 74 }, { y: 176 }], leg2Lane: 7,   gate: '4P', leg3Plan: [{ x: -28, y: 138 }],                     leg4Tacks: [{ y: 152 }, { y: 222 }], finishOffsetX: 7,   scatterZone: { x: 66,  y: 420 } },
       { startX: 22,  targetCrossT: -0.9, baseUpKt: 4.40, baseReachKt: 5.12, baseDownKt: 4.52, leg1Tacks: [{ y: 52 }, { y: 145 }], leg2Lane: 16,  gate: '4S', leg3Plan: [],                                       leg4Tacks: [{ y: 136 }, { y: 248 }], finishOffsetX: -1,  scatterZone: { x: -62, y: 420 } }
     ];
@@ -1212,20 +1212,40 @@
       const hasExplicitTha = roster.some(r => normalizeSailKey(r.sail) === 'THA93');
       const hasExplicitHkg = roster.some(r => normalizeSailKey(r.sail) === 'HKG804');
 
-      // 加速フェーズ（7.0秒間）での北上距離と通過時針路を本番と同一式で事前計算するヘルパー
+      // 本番ループと完全に同じ離散時刻(dt=0.5s)で加速フェーズを事前計算し、ちょうど targetCrossT にバウが通過する位置を逆算
       const ACCEL_DUR_SEC = 7.0;
-      const calcAccelAdvanceY = (baseUpKt, startHdg) => {
+      const calcAccelStateAt = (baseUpKt, startHdg, accelStartT, targetT) => {
         let simY = 0;
         let simHdg = startHdg;
         let simSog = 0.14;
+        let prevY = 0;
+        let prevHdg = startHdg;
+        let prevT = accelStartT;
         const tgtHdgUp = normalizeDeg(state.baseWindDir - state.baseTackAngle);
-        for (let el = 0; el < ACCEL_DUR_SEC - 0.001; el += dt) {
-          const ramp = Math.min(1, Math.pow(el / 6.5, 0.85));
+        const firstStepT = Math.ceil((accelStartT - 1e-9) / dt) * dt;
+        const endStepT = Math.ceil((targetT - 1e-9) / dt) * dt;
+
+        for (let st = firstStepT; st <= endStepT + 1e-9; st += dt) {
+          prevY = simY;
+          prevHdg = simHdg;
+          prevT = st - dt;
+          const el = st - accelStartT;
+          const ramp = Math.min(1, Math.pow(Math.max(0, el) / 6.5, 0.85));
           const tHdg = normalizeDeg(startHdg + angleDiff(tgtHdgUp, startHdg) * Math.min(1, ramp * 1.15));
           const tKt = 0.14 + ramp * (baseUpKt - 0.14);
           simHdg = steerAngle(simHdg, tHdg, 11);
           simSog += (tKt - simSog) * 0.26;
           simY += Math.cos(simHdg * Math.PI / 180) * (simSog * KT_TO_MS * dt);
+
+          if (Math.abs(st - targetT) < 1e-6) {
+            return { advanceY: simY, crossHdg: simHdg };
+          }
+          if (st > targetT) {
+            const frac = Math.max(0, Math.min(1, (targetT - prevT) / dt));
+            const interpY = prevY + (simY - prevY) * frac;
+            const interpHdg = steerAngle(prevHdg, simHdg, Math.abs(angleDiff(simHdg, prevHdg)) * frac);
+            return { advanceY: interpY, crossHdg: interpHdg };
+          }
         }
         return { advanceY: simY, crossHdg: simHdg };
       };
@@ -1236,29 +1256,30 @@
         const isHkg804 = hasExplicitHkg ? (sailKey === 'HKG804') : (r.slotIdx === 9);
         const isOcsRunner = isTha93 || isHkg804;
 
-        // 狙いのスタートライン通過時刻（OCSの2艇はちょうど約1秒前フライング、他8艇はT>0のクリーンスタート）
+        // 狙いのスタートライン通過時刻（OCSの2艇のみ約1秒前フライング、他8艇は必ずT>=+0.5sのクリーンスタート）
         let targetCrossT;
         if (isTha93) targetCrossT = -1.0;
         else if (isHkg804) targetCrossT = -0.9;
-        else targetCrossT = (Number.isFinite(r.targetCrossT) && r.targetCrossT > 0.15) ? r.targetCrossT : (0.35 + (i % 8) * 0.18);
+        else targetCrossT = (Number.isFinite(r.targetCrossT) && r.targetCrossT >= 0.5) ? r.targetCrossT : (0.5 + (i % 8) * 0.2);
 
         const accelStartT = targetCrossT - ACCEL_DUR_SEC;
         const holdHdg = normalizeDeg(state.baseWindDir - 24 + (i % 3) * 2);
         const bowM = Number.isFinite(r.bowOffsetM) ? r.bowOffsetM : state.bowOffsetM;
 
-        // Pin〜RCライン上のY座標に対して、ちょうど targetCrossT にバウ先端がラインを横切る待機位置 holdY を厳密逆算
+        // Pin〜RCライン上のY座標に対して、離散ステップ誤差ゼロで targetCrossT にバウ先端が通過する待機位置 holdY を算出
         const lineFrac = Math.max(0, Math.min(1, (r.startX - pinMk.x) / ((rcMk.x - pinMk.x) || 1)));
         const lineYAtX = pinMk.y + (rcMk.y - pinMk.y) * lineFrac;
-        const { advanceY, crossHdg } = calcAccelAdvanceY(r.baseUpKt, holdHdg);
+        const { advanceY, crossHdg } = calcAccelStateAt(r.baseUpKt, holdHdg, accelStartT, targetCrossT);
         const bowAheadY = Math.cos(crossHdg * Math.PI / 180) * bowM;
         const holdY = lineYAtX - advanceY - bowAheadY;
 
         return {
           meta: r,
           x: r.startX,
-          y: holdY - 0.9, // プレスタート待機でゆっくり holdY まで寄せて定位置キープ
+          y: holdY - 0.6, // プレスタート待機でゆっくり holdY まで寄せて定位置キープ
           holdY,
           holdHdg,
+          isOcsRunner,
           targetCrossT,
           accelStartT,
           hdg: holdHdg,
@@ -1319,20 +1340,20 @@
           let inRightGust = false;
 
           if (rn.leg === 0) {
-            if (t < rn.accelStartT) {
-              // プレスタート待機：シバー停船で holdY 手前にピタッと位置を保持（早すぎる北上ドリフトを防止）
+            if (t < rn.accelStartT - 1e-9) {
+              // プレスタート待機：シバー停船で holdY 手前にピタッと位置を保持
               const distToHold = rn.holdY - rn.y;
-              if (t >= rn.accelStartT - 1.5) {
+              if (t >= rn.accelStartT - 2.0) {
                 targetHdg = rn.holdHdg;
-                targetKt = Math.max(0.02, Math.min(0.16, distToHold * 0.45));
+                targetKt = Math.max(0.02, Math.min(0.14, distToHold * 0.5));
               } else {
                 targetHdg = normalizeDeg(rn.holdHdg + Math.sin(t * 0.35 + i) * 6);
-                targetKt = distToHold > 0.15 ? 0.045 : 0.015;
+                targetKt = distToHold > 0.12 ? 0.04 : 0.01;
               }
             } else {
-              // スタート加速フェーズ（事前計算と完全一致する滑らかな加速で targetCrossT にライン通過）
+              // スタート加速フェーズ（事前計算と完全一致する離散ステップ計算で targetCrossT にライン通過）
               const elapsed = t - rn.accelStartT;
-              const ramp = Math.min(1, Math.pow(elapsed / 6.5, 0.85));
+              const ramp = Math.min(1, Math.pow(Math.max(0, elapsed) / 6.5, 0.85));
               const tgtHdgUp = normalizeDeg(state.baseWindDir - state.baseTackAngle);
               targetHdg = normalizeDeg(rn.holdHdg + angleDiff(tgtHdgUp, rn.holdHdg) * Math.min(1, ramp * 1.15));
               targetKt = 0.14 + ramp * (m.baseUpKt - 0.14);
@@ -1581,10 +1602,23 @@
           rn.x += Math.sin(rad) * stepM;
           rn.y += Math.cos(rad) * stepM;
 
-          // プレスタート待機中は holdY を越えて北上しないよう位置キープ
-          if (rn.leg === 0 && t < rn.accelStartT && rn.y > rn.holdY) {
-            rn.y = rn.holdY;
-            rn.sogKt = Math.min(rn.sogKt, 0.14);
+          // プレスタート待機終了直前に初期状態を事前計算と完全一致させて離散ステップ誤差をゼロにする
+          if (rn.leg === 0 && t < rn.accelStartT - 1e-9) {
+            if (rn.y > rn.holdY) rn.y = rn.holdY;
+            if (t + dt >= rn.accelStartT - 1e-9) {
+              rn.y = rn.holdY;
+              rn.hdg = rn.holdHdg;
+              rn.sogKt = 0.14;
+            }
+          }
+
+          // 正常スタート艇（THA93・HKG804以外の8艇）は T<=0 時点で絶対にバウがラインを越えないよう安全保護
+          if (!rn.isOcsRunner && rt <= 0) {
+            const bowM = Number.isFinite(m.bowOffsetM) ? m.bowOffsetM : state.bowOffsetM;
+            const dLine = getStartLineDistance(rn.x, rn.y, rn.hdg, bowM);
+            if (dLine < 0.25) {
+              rn.y -= (0.25 - dLine);
+            }
           }
 
           // FP-FB フィニッシュライン線分交差判定（確実にFPとFBの間を通過した場合のみフィニッシュ）
