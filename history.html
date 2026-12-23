@@ -869,6 +869,14 @@
             <span id="visible-boats-count" class="filter-count">10 / 10艇</span>
           </div>
 
+          <div class="boat-filter-bar">
+            <label class="chk-label">
+              <input id="toggle-potential-line-chk" class="boat-chk" type="checkbox" checked />
+              <span>1位ポテンシャルライン（風軸直交）</span>
+            </label>
+            <span id="potential-leader-label" class="filter-count" style="color:var(--yellow);">---</span>
+          </div>
+
           <div id="boat-cards-list" style="display:flex; flex-direction:column; gap:8px;"></div>
         </div>
       </aside>
@@ -966,6 +974,7 @@
       lastCdWhole: null,
       panelOpen: true,
       fullscreenMap: false,
+      showPotentialLine: true,
       focusedBoatId: null,
       visibleBoatIds: new Set(),
       camX: -18,
@@ -1639,7 +1648,9 @@
         const proj = pt.x * ux + pt.y * uy;
 
         let score = 0;
-        if (boat.finishTime !== null && tNow >= boat.finishTime && state.appMode !== 'start') {
+        if (state.appMode === 'run') {
+          score = proj;
+        } else if (boat.finishTime !== null && tNow >= boat.finishTime && state.appMode !== 'start') {
           score = 10000 - boat.finishTime;
         } else if (state.appMode === 'start' || pt.leg < 1) {
           score = 100 - startDist;
@@ -1704,6 +1715,64 @@
       for (const c of choices) { if (c * ppm >= 36 && c * ppm <= 140) { chosen = c; break; } if (c * ppm > 140) chosen = c; }
       document.getElementById('scale-text').textContent = chosen < 1 ? `${Math.round(chosen * 100)}cm` : `${chosen}m`;
       document.getElementById('scale-bar-line').style.width = `${Math.max(18, Math.min(150, chosen * ppm))}px`;
+    }
+
+    /**
+     * 基準風軸（baseWindDir）に対して直交し、現在の1位艇を通るポテンシャルラインを描画する
+     */
+    function drawLeaderPotentialLine() {
+      const leaderLabelEl = document.getElementById('potential-leader-label');
+      if (!state.showPotentialLine) {
+        if (leaderLabelEl) leaderLabelEl.textContent = 'OFF';
+        return;
+      }
+      // スタート前（レース／スタートモードの t < 0）はスタートライン基準のため非表示
+      if (state.appMode !== 'run' && state.currentTime < 0) {
+        if (leaderLabelEl) leaderLabelEl.textContent = 'スタート前';
+        return;
+      }
+
+      const rankings = computeRankings(state.currentTime);
+      const visibleRankings = rankings.filter(e => state.visibleBoatIds.has(e.boat.id));
+      const pool = visibleRankings.length ? visibleRankings : rankings;
+      const leaderEntry = pool.find(e => e.pt && e.pt.leg < 8) || pool[0];
+      if (!leaderEntry || !leaderEntry.pt) {
+        if (leaderLabelEl) leaderLabelEl.textContent = '---';
+        return;
+      }
+
+      const { boat: leadBoat, pt: leadPt, rank: leadRank } = leaderEntry;
+      if (leaderLabelEl) {
+        leaderLabelEl.textContent = `#${leadRank} ${leadBoat.sail}`;
+      }
+
+      // 基準風軸に対する直交ベクトル（風軸が北0°なら水平線）
+      const wRad = state.baseWindDir * Math.PI / 180;
+      const perpX = Math.cos(wRad);
+      const perpY = -Math.sin(wRad);
+      const spanM = 900;
+
+      const pL = worldToScreen(leadPt.x - perpX * spanM, leadPt.y - perpY * spanM);
+      const pR = worldToScreen(leadPt.x + perpX * spanM, leadPt.y + perpY * spanM);
+
+      seaCtx.save();
+      // 視認性を高める淡いゴールドグロウ
+      seaCtx.strokeStyle = 'rgba(250, 204, 21, 0.22)';
+      seaCtx.lineWidth = 5;
+      seaCtx.beginPath();
+      seaCtx.moveTo(pL.sx, pL.sy);
+      seaCtx.lineTo(pR.sx, pR.sy);
+      seaCtx.stroke();
+
+      // 風軸直交の1位ポテンシャルライン（ゴールド破線・文字ラベルなし）
+      seaCtx.strokeStyle = 'rgba(250, 204, 21, 0.88)';
+      seaCtx.lineWidth = 1.8;
+      seaCtx.setLineDash([8, 5]);
+      seaCtx.beginPath();
+      seaCtx.moveTo(pL.sx, pL.sy);
+      seaCtx.lineTo(pR.sx, pR.sy);
+      seaCtx.stroke();
+      seaCtx.restore();
     }
 
     function renderMap() {
@@ -1809,6 +1878,9 @@
           seaCtx.restore();
         }
       });
+
+      // 基準風軸に対する1位艇のポテンシャルラインを描画
+      drawLeaderPotentialLine();
 
       // 艇ハル（高倍率時は実寸＆セール開き描画）＋セールナンバー
       state.boats.forEach(boat => {
@@ -2245,6 +2317,12 @@
           state.visibleBoatIds.clear();
         }
         updateCardsAndHud();
+        renderMap();
+      });
+
+      // 1位ポテンシャルライン（風軸直交）表示切替
+      document.getElementById('toggle-potential-line-chk').addEventListener('change', e => {
+        state.showPotentialLine = e.target.checked;
         renderMap();
       });
 
